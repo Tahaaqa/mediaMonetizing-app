@@ -1,0 +1,1021 @@
+================================================================================
+                    ADMEZ FLUTTER APPLICATION - COMPREHENSIVE ANALYSIS REPORT
+================================================================================
+Generated: 2026-02-15
+Project Root: c:\vexoApp
+================================================================================
+
+
+================================================================================
+1. PROJECT OVERVIEW
+================================================================================
+
+App Name:       Admez
+Package Name:   Admez (from pubspec.yaml)
+Version:        1.0.0+1
+Dart SDK:       ^3.7.0
+Description:    "A new Flutter project" (generic - not updated from template)
+
+PURPOSE:
+  Admez is a content monetization platform that enables creators to sell digital
+  media (images, videos, files) through shareable payment links. Users create
+  media/file links with a set price, share them with buyers, and receive payments
+  via Stripe. The app provides a full dashboard to manage created links, track
+  views/sales, manage funds (available/pending balances), request payouts, and
+  configure bank account details for receiving payments.
+
+  The backend is hosted on Render (https://admez-backend-uw7j.onrender.com)
+  with AWS S3 (eu-north-1) for media storage.
+
+MAJOR DEPENDENCIES (from pubspec.yaml):
+
+  Category                    Package                         Purpose
+  --------------------------  ------------------------------  ----------------------------
+  State Management            flutter_bloc ^9.1.1             BLoC/Cubit pattern
+                              equatable ^2.0.8                Value equality for states
+                              get_it ^9.2.0                   Service locator / DI
+
+  Networking                  dio ^5.9.1                      HTTP client
+                              dartz ^0.10.1                   Functional programming (Either)
+
+  Storage                     shared_preferences ^2.5.4       Local key-value storage
+
+  Firebase                    firebase_core ^4.4.0            Firebase initialization
+                              firebase_messaging ^16.1.1      Push notifications (FCM)
+
+  UI & Design                 google_fonts ^8.0.1             Custom typography (Roboto, Raleway)
+                              flutter_spinkit ^5.2.2          Loading spinners
+                              carousel_slider ^5.1.2          Image/media carousels
+                              awesome_bottom_bar ^1.2.4       Bottom navigation (unused)
+                              loading_animation_widget ^1.3.0 Loading animations
+                              flutter_skeleton_ui ^0.0.6      Skeleton loading placeholders
+                              animated_flip_counter ^0.3.4    Animated number counters
+                              animated_splash_screen ^1.3.0   Splash screen (unused - custom impl)
+                              cached_network_image ^3.4.1     Image caching from network
+                              material_dialogs ^1.1.5         Material design dialogs
+                              font_awesome_flutter ^10.12.0   FontAwesome icons
+                              gif ^2.3.0                      GIF playback (splash screen)
+                              salomon_bottom_bar ^3.3.2       Bottom bar (unused - custom impl)
+                              cupertino_icons ^1.0.8          iOS-style icons
+
+  Charts                      syncfusion_flutter_charts ^30.2.7  Data visualization
+
+  Pickers & Input             bottom_picker ^4.1.1            Bottom sheet pickers
+                              flutter_multi_formatter ^2.13.10  Input formatting
+                              file_picker ^10.3.10            File selection
+                              photo_manager ^3.8.3            Photo/video access
+                              gallery_media_picker ^0.2.0     Gallery media picker
+                              country_picker_pro ^0.0.5       Country selection
+
+  Utilities                   intl ^0.20.2                    Internationalization / date formatting
+                              permission_handler ^12.0.1      Runtime permissions
+                              clipboard ^3.0.14               Clipboard operations
+                              iban ^1.1.0                     IBAN validation
+                              is_valid ^0.0.8                 Additional validation
+                              currency_code_to_currency_symbol ^0.0.4  Currency display
+
+  Navigation & Web            flutter_custom_tabs ^2.5.0      Custom browser tabs
+                              easy_url_launcher ^0.0.7        URL launching
+                              webview_flutter ^4.13.1         In-app web views
+
+  Sharing                     share_plus ^12.0.1              Content sharing
+
+  Dev Tools                   flutter_launcher_icons ^0.14.4  App icon generation
+                              flutter_lints ^6.0.0            Lint rules
+
+
+================================================================================
+2. FOLDER STRUCTURE ANALYSIS
+================================================================================
+
+COMPLETE DIRECTORY TREE:
+
+  vexoApp/
+  ├── android/                          # Android platform code (14 files)
+  ├── ios/                              # iOS platform code (23 files)
+  ├── linux/                            # Linux platform code (10 files)
+  ├── macos/                            # macOS platform code (21 files)
+  ├── web/                              # Web platform code (2 files)
+  ├── windows/                          # Windows platform code (18 files)
+  ├── build/                            # Build output (generated)
+  ├── assets/
+  │   ├── SplashScreenAnimation/
+  │   │   └── SplashGifNoBG.gif         # Animated splash screen GIF
+  │   └── icon/
+  │       └── logo.png                  # App launcher icon
+  ├── test/
+  │   └── widget_test.dart              # Default Flutter widget test (template)
+  ├── lib/                              # APPLICATION SOURCE CODE (73 Dart files)
+  │   ├── main.dart                     # App entry point, splash screen
+  │   ├── serviceLocator.dart           # Dependency injection setup (get_it)
+  │   ├── AppStartCubit/                # Authentication state management
+  │   │   ├── cubit/
+  │   │   │   └── appStartCubit.dart    # AuthCubit - checks user auth state
+  │   │   └── state/
+  │   │       └── appStartStates.dart   # Auth states (Initial, Authorized, NotAuth)
+  │   ├── Features/                     # Feature modules (136 files total)
+  │   │   ├── register&login/           # Authentication feature (12 files)
+  │   │   │   ├── data/
+  │   │   │   │   ├── model/TokenModel.dart
+  │   │   │   │   ├── remoteData/remoteDataSource.dart
+  │   │   │   │   └── repoImpl/repositoryImpl.dart
+  │   │   │   ├── domain/
+  │   │   │   │   ├── entity/TokenEntity.dart
+  │   │   │   │   ├── repository/repository.dart
+  │   │   │   │   └── useCase/login&regUseCase.dart
+  │   │   │   └── presentation/
+  │   │   │       ├── bloc/
+  │   │   │       │   ├── event/events.dart
+  │   │   │       │   ├── logInBloc/loginBloc.dart
+  │   │   │       │   └── state/states.dart
+  │   │   │       ├── screens/login&register.dart
+  │   │   │       └── widgets/
+  │   │   │           ├── pageView.dart
+  │   │   │           └── privacyNdTerms.dart
+  │   │   ├── accountSetup/             # Account setup / onboarding (13 files)
+  │   │   │   ├── data/
+  │   │   │   │   ├── model/SetupModel.dart
+  │   │   │   │   ├── remoteDataSource/remoteDataSourceSetup.dart
+  │   │   │   │   └── repoImpl/SetupRepoImpl.dart
+  │   │   │   ├── domain/
+  │   │   │   │   ├── entity/SetupEntity.dart
+  │   │   │   │   ├── Repository/SetupRepository.dart
+  │   │   │   │   └── UseCases/SetupSubmitUseCase.dart
+  │   │   │   └── presentation/
+  │   │   │       ├── bloc/ (SetupBloc.dart, events.dart, states.dart)
+  │   │   │       ├── screen/SetupScreen.dart
+  │   │   │       └── widgets/ (CustomDropDown, datePickerWidget, pageView)
+  │   │   ├── createLink/               # Media/File link creation (19 files)
+  │   │   │   ├── data/
+  │   │   │   │   ├── model/MediaCreatedmodel.dart
+  │   │   │   │   ├── remoteData/remoteDataSource.dart
+  │   │   │   │   └── repoImpl/MediaCreationRepoImpl.dart
+  │   │   │   ├── domain/
+  │   │   │   │   ├── entity/MediaCreatedEntity.dart
+  │   │   │   │   ├── repository/MeidaCreationRepo.dart
+  │   │   │   │   └── useCases/ (FileCreationUseCase, MediaCreationUseCase)
+  │   │   │   └── presentation/
+  │   │   │       ├── bloc/ (CreateMediaBloc, events, states)
+  │   │   │       ├── screen/createLInk.dart
+  │   │   │       └── widgets/ (CustomMediaPicker, FileListView, NumberTextField,
+  │   │   │                      ProcessingPanel, SuccessCreationScreen, listViewMedia, pageView)
+  │   │   ├── LinksPreview/             # Links listing/overview (13 files)
+  │   │   │   ├── data/
+  │   │   │   │   ├── model/linkModel.dart
+  │   │   │   │   ├── remoteDataSource/remoteDataSource.dart
+  │   │   │   │   └── repoImpl/repoImpl.dart
+  │   │   │   ├── domain/
+  │   │   │   │   ├── entity/LinkEntity.dart
+  │   │   │   │   ├── repository/linkRepo.dart
+  │   │   │   │   └── useCase/getLinksUseCase.dart
+  │   │   │   └── presentation/
+  │   │   │       ├── bloc/ (LinksBloc, LinksEvents, LinksStates)
+  │   │   │       ├── screen/LinksScreen.dart
+  │   │   │       └── widgets/ (LinkCardWidget, loaderLinks, pageView)
+  │   │   ├── linkDetails/              # Individual link detail view (22 files)
+  │   │   │   ├── data/
+  │   │   │   │   ├── model/LinkDetModel.dart
+  │   │   │   │   ├── remoteDataSource/remoteDataSource.dart
+  │   │   │   │   └── repoImpl/repoImpl.dart
+  │   │   │   ├── domain/
+  │   │   │   │   ├── Entity/linkDetEntity.dart
+  │   │   │   │   ├── repo/linkDetRepo.dart
+  │   │   │   │   └── useCase/ (expireLinkUseCase, linkDetUseCase)
+  │   │   │   └── presentation/
+  │   │   │       ├── bloc/
+  │   │   │       │   ├── ExpiryBloc/ (ExpiryBloc, events, states)
+  │   │   │       │   └── detailsBloc/ (detailBloc, events, states)
+  │   │   │       ├── screen/LinkDetailScreen.dart
+  │   │   │       └── widgets/ (CustomCarousel, CustomCarouselFiles, DataContainer,
+  │   │   │                      LinkDetView, copyLinkURLwidget, expireLink,
+  │   │   │                      linkDetailLoader, linkExpired)
+  │   │   ├── Funds/                    # Financial dashboard (20 files)
+  │   │   │   ├── data/
+  │   │   │   │   ├── models/ (FundsModel, payoutsModel)
+  │   │   │   │   ├── fundsRemote/fundsRemote.dart
+  │   │   │   │   └── repoImpl/repoImpl.dart
+  │   │   │   ├── domain/
+  │   │   │   │   ├── Entity/ (FundsEntity, payoutEntity)
+  │   │   │   │   ├── repo/repoFunds.dart
+  │   │   │   │   └── useCases/ (getFundsDataUseCase, requestPayoutUseCase)
+  │   │   │   └── presentation/
+  │   │   │       ├── bloc/
+  │   │   │       │   ├── fundsDetailsBloc/ (bloc, event, states)
+  │   │   │       │   └── withdrawBloc/ (bloc, events, states)
+  │   │   │       ├── screen/FundsScreen.dart
+  │   │   │       └── widgets/ (BalanceWidget, FundsLoader, FundsView, payoutCard)
+  │   │   ├── bankAccountSetup/         # Bank account management (16 files)
+  │   │   │   ├── data/
+  │   │   │   │   ├── model/bankModel.dart
+  │   │   │   │   ├── remoteDataSource/bankRemoteDataSource.dart
+  │   │   │   │   └── repoImpl/bankRepoImpl.dart
+  │   │   │   ├── domain/
+  │   │   │   │   ├── entity/BankEntity.dart
+  │   │   │   │   ├── repo/bankingRepo.dart
+  │   │   │   │   └── useCases/ (bankDetailsUseCase, postBankDetailsUseCase)
+  │   │   │   └── presentation/
+  │   │   │       ├── bloc/ (bankingBloc, events, states)
+  │   │   │       ├── screens/ (ScreenForUpdate, bankSetupScreen)
+  │   │   │       └── widgets/ (bankExistView, bankSetupView, detailsDisplayWidget, setupBankForm)
+  │   │   ├── Settings/                 # App settings & account (14 files)
+  │   │   │   ├── data/
+  │   │   │   │   ├── models/SettingsModel.dart
+  │   │   │   │   ├── remoetDataSource/remoteDataSourceSettings.dart
+  │   │   │   │   └── repoImpl/repoImplSettings.dart
+  │   │   │   ├── domain/
+  │   │   │   │   ├── SettingRepo/repo.dart
+  │   │   │   │   ├── entity/settingsEntity.dart
+  │   │   │   │   └── useCase/settingsUseCase.dart
+  │   │   │   └── presentation/
+  │   │   │       ├── bloc/
+  │   │   │       │   ├── SettingsBloc/ (bloc, events, state)
+  │   │   │       │   └── deleteAccCubit/ (deleteCubit, states)
+  │   │   │       ├── screen/settingsScreen.dart
+  │   │   │       └── widgets/ (SettingView, verificationScreen)
+  │   │   ├── resetPassword/            # Password reset flow (4 files)
+  │   │   │   └── presentation/
+  │   │   │       ├── Cubit/ (resetPasswordCubit, states)
+  │   │   │       ├── screen/resetPasswordScreen.dart
+  │   │   │       └── widgets/resetPassView.dart
+  │   │   ├── homeScreen/               # Home / main navigation (1 file)
+  │   │   │   └── presentation/screen/Home.dart
+  │   │   └── widgets/                  # Shared reusable widgets (2 files)
+  │   │       ├── CustomButton.dart
+  │   │       └── CustomTextField.dart
+  │   └── core/                         # Core infrastructure (33 files)
+  │       ├── FCM/
+  │       │   ├── NotificationService.dart    # Firebase notification permissions/handlers
+  │       │   └── NotificationsInit.dart      # FCM token management & server registration
+  │       ├── SharedPref/
+  │       │   └── SharedPrefService.dart      # Token storage service
+  │       ├── network/
+  │       │   ├── Connectivity.dart           # Internet connectivity check (stub)
+  │       │   ├── DioInterceptors.dart        # Auth token injection + auto-refresh
+  │       │   └── DioSetup.dart               # Dio HTTP client configuration
+  │       └── utils/
+  │           ├── CustomSnackBar.dart          # Custom snackbar widget
+  │           ├── banking/BankingRequirements.dart  # Banking configs for 100+ countries
+  │           ├── colors/appColors.dart        # App color palette
+  │           ├── consts/
+  │           │   ├── Strings.dart             # API URLs, token keys
+  │           │   └── allowedExtensionForFiles.dart  # File extension whitelist
+  │           ├── countries/COUNTRIES_WITH_NO_IBANS.dart
+  │           ├── currency/Cur_Decimals.dart   # Currency decimal handling
+  │           ├── error/Failure.dart           # Failure class for error handling
+  │           ├── isVideo/isVideoMethod.dart   # Video file type detection
+  │           ├── loader/ (BasicLoaderIndicator.dart, ScreenLoaders.dart)
+  │           ├── routes/routes.dart           # Named route definitions
+  │           ├── textStyles/textStyles.dart   # App typography system
+  │           ├── useCaseModel/useCaseModel.dart  # Abstract UseCase base class
+  │           └── validators/                  # 13 validation files
+  │               ├── accountNumber.dart
+  │               ├── branchCodeValidator.dart
+  │               ├── canadaValidators.dart
+  │               ├── cbuValidator.dart
+  │               ├── cciValidator.dart
+  │               ├── clabeValidator.dart
+  │               ├── clearingCodeHongKong.dart
+  │               ├── ibanValidator.dart
+  │               ├── priceValidator.dart
+  │               ├── regisValidator.dart       # Email & password validation
+  │               ├── routingNUmberValidator.dart
+  │               ├── setupValidator.dart
+  │               └── swiftValidator.dart
+  ├── pubspec.yaml
+  ├── pubspec.lock
+  ├── analysis_options.yaml
+  ├── README.md
+  └── .gitignore
+
+ORGANIZATION PATTERN:
+  The project uses a HYBRID architecture combining:
+  - Feature-based organization (each feature in its own folder under Features/)
+  - Layer-based sub-organization within each feature (data/ → domain/ → presentation/)
+  - This aligns with Clean Architecture principles
+
+
+================================================================================
+3. ARCHITECTURE & DESIGN PATTERNS
+================================================================================
+
+ARCHITECTURAL PATTERN: Clean Architecture with BLoC
+
+  The application strictly follows Clean Architecture as defined by Robert C. Martin,
+  adapted for Flutter. Each feature module is organized into three distinct layers:
+
+  1. DATA LAYER (data/)
+     - Models: Data transfer objects with fromJson() serialization
+     - Remote Data Source: Abstract interface + implementation using Dio
+     - Repository Implementation: Implements domain repository contracts
+
+  2. DOMAIN LAYER (domain/)
+     - Entities: Pure business objects with no framework dependencies
+     - Repository Interfaces: Abstract contracts for data access
+     - Use Cases: Single-responsibility business operations
+
+  3. PRESENTATION LAYER (presentation/)
+     - BLoC/Cubit: State management classes
+     - Events: Input events for BLoCs
+     - States: Output states from BLoCs
+     - Screens: Full page widgets
+     - Widgets: Component-level UI pieces
+
+STATE MANAGEMENT:
+  - Primary: flutter_bloc (BLoC and Cubit patterns)
+  - BLoC is used for complex features with event-driven flows (login, links, funds, etc.)
+  - Cubit is used for simpler state flows (auth check, reset password, delete account)
+
+DEPENDENCY INJECTION:
+  - get_it package as a Service Locator
+  - All dependencies registered in serviceLocator.dart → SetupServiceLocator()
+  - Singletons for services (DioClient, SharedPreferences, remote data sources, repositories)
+  - Factories for BLoCs/Cubits (new instance per screen)
+
+DESIGN PATTERNS IDENTIFIED:
+
+  Pattern              Usage                                        File Reference
+  -------------------  -------------------------------------------  ----------------------------------
+  Repository           Every feature has domain repo interface       e.g. Features/Funds/domain/repo/repoFunds.dart
+                       with data layer implementation               e.g. Features/Funds/data/repoImpl/repoImpl.dart
+
+  Use Case             Each business operation encapsulated          e.g. core/utils/useCaseModel/useCaseModel.dart
+                       as a class with a call() method               (abstract UseCase<ReturnType, Params>)
+
+  Service Locator      Centralized DI via get_it                    serviceLocator.dart
+
+  BLoC                 Event → State transformation for UI          All bloc/ directories
+
+  Either (Functional)  Error handling via dartz Either<Failure, T>  Used across all use cases and repos
+
+  Singleton            DioClient, SharedPreferences, Routing,       serviceLocator.dart
+                       all remote data sources and repositories
+
+  Factory              BLoCs/Cubits created fresh per screen         serviceLocator.dart
+
+  Interceptor          Dio interceptors for auth token injection     core/network/DioInterceptors.dart
+                       and automatic token refresh
+
+DATA FLOW:
+
+  UI (Widget) → BLoC Event → BLoC → Use Case → Repository → Remote Data Source → API
+       ↑                                                                            |
+       └──── BLoC State ←── Either<Failure, Entity> ←── Model.fromJson() ←─────────┘
+
+
+================================================================================
+4. CORE FEATURES
+================================================================================
+
+  FEATURE 1: AUTHENTICATION (register&login/)
+  ───────────────────────────────────────────
+  - Email + password login via POST /account/login
+  - Token-based authentication (access + refresh tokens)
+  - Automatic token refresh on 488 status or "#needRefresh" message
+  - Token validation on app start via POST /account/validate
+  - Stripe setup status check during auth flow
+  - Privacy & Terms links included on login screen
+  - No explicit registration screen found (login only, or combined form)
+
+  FEATURE 2: ACCOUNT SETUP / ONBOARDING (accountSetup/)
+  ─────────────────────────────────────────────────────
+  - Post-registration account configuration
+  - Multi-step setup with PageView-based wizard
+  - Custom dropdown and date picker widgets
+  - Submits setup data to backend
+
+  FEATURE 3: CONTENT LINK CREATION (createLink/)
+  ───────────────────────────────────────────────
+  - Upload media (photos/videos) or files to create payment links
+  - Two separate use cases: MediaCreationUseCase and FileCreationUseCase
+  - Custom media picker for selecting from gallery
+  - Number text field for pricing input
+  - Processing panel showing upload progress
+  - Success screen displaying the created link URL, thumbnail, date, price
+  - Supported data types: media (images/videos) and files
+
+  FEATURE 4: LINKS OVERVIEW (LinksPreview/)
+  ─────────────────────────────────────────
+  - Fetches and displays all user-created links
+  - Link card widgets showing: ID, views, sales, media count, creation date,
+    thumbnail image, data type, expiry status
+  - Skeleton loading UI while fetching
+  - PageView-based navigation
+
+  FEATURE 5: LINK DETAILS (linkDetails/)
+  ──────────────────────────────────────
+  - Detailed view of a single link
+  - Custom carousel for images and files preview
+  - Displays: content list, views, sales, price, URL, creation date, data type, expiry
+  - Copy link URL to clipboard functionality
+  - Expire/deactivate link capability (separate ExpiryBloc)
+  - Link expired state display
+
+  FEATURE 6: FUNDS MANAGEMENT (Funds/)
+  ────────────────────────────────────
+  - Financial dashboard with available and pending balances
+  - Currency-aware balance display
+  - Payout history list (amount, status, date, arrival date)
+  - Balance widget with animated counters
+  - Withdraw/payout request functionality (separate WithdrawBloc)
+  - Skeleton loading for funds data
+
+  FEATURE 7: BANK ACCOUNT SETUP (bankAccountSetup/)
+  ─────────────────────────────────────────────────
+  - Country-specific bank detail configuration
+  - Supports 100+ countries with appropriate field requirements
+  - Dynamic form fields based on country (IBAN, SWIFT, account number, sort code, etc.)
+  - Comprehensive validation (IBAN, SWIFT/BIC, routing numbers, CLABE, CBU, CCI, etc.)
+  - View existing bank details (country, bank name, status, last 4 digits)
+  - Update bank details capability
+
+  FEATURE 8: SETTINGS (Settings/)
+  ───────────────────────────────
+  - User settings and account management
+  - KYC onboarding status
+  - Bank setup status
+  - Account status and country
+  - Account deletion with verification (separate DeleteAccountCubit)
+
+  FEATURE 9: PASSWORD RESET (resetPassword/)
+  ──────────────────────────────────────────
+  - Password reset flow
+  - Uses Cubit pattern (simpler state management)
+  - Direct Dio calls (no full Clean Architecture layers for data/domain)
+
+  FEATURE 10: HOME / NAVIGATION (homeScreen/)
+  ───────────────────────────────────────────
+  - Main app shell with 4-tab bottom navigation bar
+  - Tabs: Create (link creation), Funds, Links, Settings
+  - Custom glassmorphism bottom nav bar with blur effect
+  - IndexedStack for preserving screen state across tabs
+  - Haptic feedback on tab selection
+  - Animated tab icons and labels
+
+  FEATURE 11: SPLASH SCREEN (in main.dart)
+  ────────────────────────────────────────
+  - Custom animated GIF splash screen
+  - Minimum 4-second display duration
+  - Concurrent auth state determination while splash shows
+  - Routes to: Login, Setup, or Home based on auth state
+
+NAVIGATION STRUCTURE:
+  - Named routes defined in core/utils/routes/routes.dart:
+    '/login'         → loginregister()
+    '/setup-account' → SetupScreen()
+    '/create-link'   → CreateLinkPage()
+    '/home'          → homePage()
+  - Initial route determined by AuthCubit state
+  - Navigator.pushNamed used for screen transitions
+
+
+================================================================================
+5. KEY COMPONENTS
+================================================================================
+
+MODELS / ENTITIES:
+
+  Entity                  Fields                                          File
+  ----------------------  ----------------------------------------------  --------------------------------
+  TokenEntity             accessToken, refreshToken, setupComplete,       Features/register&login/domain/
+                          user_id                                         entity/TokenEntity.dart
+
+  SetupEntity             success                                         Features/accountSetup/domain/
+                                                                          entity/SetupEntity.dart
+
+  MediaCreatedEntity      message, success, url, ThumbnailPath?,          Features/createLink/domain/
+                          firstThumbnail?, date, dataType, price          entity/MediaCreatedEntity.dart
+
+  LinkEntity              id, views, sales, numberOfMedia, createdAt,     Features/LinksPreview/domain/
+                          image, thumbnailsPath?, dataType, expired       entity/LinkEntity.dart
+
+  LinkDetEntity           id, content (List<String>), views, sales,       Features/linkDetails/domain/
+                          price, url, createDate, dataType, expiry,       Entity/linkDetEntity.dart
+                          imagesPath?
+
+  FundsEntity             curr, available, pending, payouts (List)        Features/Funds/domain/
+                                                                          Entity/FundsEntity.dart
+
+  Payout                  amount, status, date, arriveBy?                 Features/Funds/domain/
+                                                                          Entity/payoutEntity.dart
+
+  BankEntity              country, bankName, status, last4                Features/bankAccountSetup/domain/
+                                                                          entity/BankEntity.dart
+
+  SettingsEntity          kycOnboardRequired, bankSetupRequired,          Features/Settings/domain/
+                          status, country                                 entity/settingsEntity.dart
+
+SERVICES:
+
+  Service                     Description                                  File
+  --------------------------  -------------------------------------------  ----------------------------------
+  DioClient                   HTTP client with Dio, base URL config        core/network/DioSetup.dart
+  DioInterceptors             Auth injection, token refresh on 488         core/network/DioInterceptors.dart
+  SharedPrefrenceServices     Access/refresh token storage & retrieval     core/SharedPref/SharedPrefService.dart
+  NotificationService         Firebase notification permissions/handlers   core/FCM/NotificationService.dart
+  FCMHandler                  FCM token lifecycle, server registration     core/FCM/NotificationsInit.dart
+  Routing                     Named route map for MaterialApp              core/utils/routes/routes.dart
+
+REUSABLE WIDGETS:
+
+  Widget              Description                                          File
+  ------------------  ---------------------------------------------------  ----------------------------------
+  Custombutton        Elevated button with customizable color/size         Features/widgets/CustomButton.dart
+  CustomTextField     Animated text field with validation, error display,  Features/widgets/CustomTextField.dart
+                      password toggle, focus animations, shadow effects
+
+UTILITY CLASSES:
+
+  Utility                     Description                                  File
+  --------------------------  -------------------------------------------  ----------------------------------
+  AppColors                   Color palette (blue design system, status)   core/utils/colors/appColors.dart
+  AppTextStyles               Typography system (Roboto, Raleway fonts)    core/utils/textStyles/textStyles.dart
+  Const_Strings               API URLs, token keys, AWS base URL           core/utils/consts/Strings.dart
+  Failure                     Error wrapper class                          core/utils/error/Failure.dart
+  UseCase<R,P>                Abstract use case base class                 core/utils/useCaseModel/useCaseModel.dart
+  CountryBankingRequirements  Banking field configs for 100+ countries     core/utils/banking/BankingRequirements.dart
+  isInternetAvailable()       Connectivity check (currently returns true)  core/network/Connectivity.dart
+
+VALIDATORS (13 files in core/utils/validators/):
+  - regisValidator.dart         → Email and password validation
+  - ibanValidator.dart          → IBAN format validation
+  - swiftValidator.dart         → SWIFT/BIC code validation
+  - accountNumber.dart          → Account number validation
+  - routingNUmberValidator.dart → US routing number validation
+  - branchCodeValidator.dart    → Branch code validation
+  - clabeValidator.dart         → Mexican CLABE validation
+  - cbuValidator.dart           → Argentine CBU validation
+  - cciValidator.dart           → Peruvian CCI validation
+  - canadaValidators.dart       → Canadian banking validation
+  - clearingCodeHongKong.dart   → HK clearing code validation
+  - setupValidator.dart         → Account setup field validation
+  - priceValidator.dart         → Price input validation
+
+
+================================================================================
+6. DATA LAYER
+================================================================================
+
+DATA FETCHING:
+  - REST API via Dio HTTP client
+  - Base URL: https://admez-backend-uw7j.onrender.com
+  - AWS S3 for media storage: https://admez.s3.eu-north-1.amazonaws.com
+  - All API calls go through DioClient which injects Bearer token automatically
+
+API ENDPOINTS (identified from code):
+
+  Method  Endpoint                Purpose
+  ------  ----------------------  ----------------------------------
+  POST    /account/login          User login
+  POST    /account/validate       Token validation on app start
+  POST    /account/refresh        Refresh access token
+  POST    /fcm/registration       Register FCM push notification token
+  DELETE  /fcm/remove             Remove FCM token from server
+  GET/POST Various per feature    (Funds, Links, Settings, Bank, etc.)
+
+DATA PERSISTENCE STRATEGY:
+  - SharedPreferences for token storage (access_token, refresh_token)
+  - No local database (SQLite, Hive, etc.) — all data fetched from server
+  - cached_network_image for image caching on device
+  - No offline-first strategy
+
+DATA MODELS & SERIALIZATION:
+  - Each feature has a Model class in its data/ layer
+  - Models extend or map to domain Entities
+  - Serialization via manual fromJson() factory constructors
+  - No code generation (json_serializable, freezed, etc.)
+
+TOKEN REFRESH MECHANISM:
+  - DioInterceptors automatically detect 488 status codes or "#needRefresh" messages
+  - Refreshes token via POST /account/refresh with the refresh token
+  - Retries the original failed request with the new access token
+  - New tokens saved to SharedPreferences
+
+CACHING:
+  - Image caching via cached_network_image package
+  - No explicit data caching layer for API responses
+
+
+================================================================================
+7. UI/UX STRUCTURE
+================================================================================
+
+SCREEN ORGANIZATION:
+  - 4 main screens accessible via bottom navigation:
+    1. Create Link (CreateLinkPage)
+    2. Funds (FundsScreen)
+    3. Links (LinksScreen)
+    4. Settings (SettingScreen)
+  - Auth screens: Login/Register, Setup, Reset Password
+  - Detail screens: LinkDetailScreen, BankSetupScreen, VerificationScreen,
+                     SuccessCreationScreen
+
+NAVIGATION IMPLEMENTATION:
+  - Navigator 1.0 with named routes
+  - MaterialApp.routes for route registration
+  - Conditional initial route based on auth state (BLoC listener)
+  - IndexedStack for bottom tab preservation
+
+THEMING APPROACH:
+  - No ThemeData configuration in MaterialApp (no app-wide theme)
+  - Custom design system via:
+    - AppColors class: Blue-based design system (primary #1E40AF, accent #3B82F6)
+    - AppTextStyles class: 15+ predefined text styles using Google Fonts (Roboto, Raleway)
+  - Inline styling in some widgets
+
+COLOR PALETTE:
+  - Primary:    #1E40AF (Deep Blue)
+  - Accent:     #3B82F6 (Bright Blue)
+  - Success:    #22C55E (Green)
+  - Error:      #D10A0A (Red)
+  - Background: #F5F5F5 (Light Grey)
+  - Orange:     #FF8400 (Accent)
+
+RESPONSIVE DESIGN:
+  - MediaQuery usage for sizing (e.g., splash screen dimensions)
+  - No explicit responsive layout system (no LayoutBuilder, no breakpoint handling)
+  - Primarily designed for mobile (portrait orientation)
+
+CUSTOM WIDGETS:
+  - Custombutton: Styled elevated button with rounded corners
+  - CustomTextField: Full-featured text field with:
+    - Focus animations with border color transitions
+    - Validation with animated error messages
+    - Password visibility toggle with animated icon switching
+    - Box shadow on focus
+
+UI LIBRARIES USED:
+  - Skeleton loading (flutter_skeleton_ui)
+  - Carousel sliders for media preview
+  - Loading animations (loading_animation_widget, flutter_spinkit)
+  - Animated flip counters for balance display
+  - Material dialogs for confirmations
+  - Bottom pickers for date/value selection
+  - GIF playback for splash screen
+
+
+================================================================================
+8. BUSINESS LOGIC
+================================================================================
+
+BUSINESS LOGIC LOCATION:
+  Business logic is well-separated from UI code, residing in:
+  1. Use Cases (domain/useCases/) — Primary business operations
+  2. BLoCs/Cubits (presentation/bloc/) — Orchestrating use cases and managing state
+  3. Validators (core/utils/validators/) — Input validation rules
+
+SEPARATION FROM UI:
+  - UI widgets communicate only through BLoC events and states
+  - No business logic in widget build methods
+  - Use cases encapsulate individual business operations
+  - Repository pattern abstracts data access from business logic
+
+EVENT HANDLING:
+  - BLoC pattern: UI dispatches Events → BLoC processes → emits new States
+  - Cubit pattern (simpler): UI calls methods directly → Cubit emits States
+  - BlocConsumer/BlocBuilder in UI to react to state changes
+
+VALIDATION & ERROR HANDLING:
+
+  Validation:
+  - Email regex validation
+  - Password minimum 6 characters
+  - Country-specific banking field validation (IBAN, SWIFT, routing numbers, etc.)
+  - Price validation for link creation
+  - Form-level validation via TextFormField validators
+
+  Error Handling:
+  - Either<Failure, T> from dartz for functional error handling
+  - Failure class wraps error messages
+  - Try-catch blocks in remote data sources
+  - HTTP status code checking in API responses
+  - Token refresh on 488 status with automatic retry
+  - ConnectivityCheck (currently stubbed to always return true)
+
+
+================================================================================
+9. EXTERNAL INTEGRATIONS
+================================================================================
+
+  Integration              Package/Service             Purpose
+  -----------------------  -------------------------   ---------------------------------
+  REST API Backend         Dio + Render hosting        Core backend communication
+  AWS S3                   Direct URL references       Media/file storage
+  Firebase Cloud Messaging firebase_messaging          Push notifications
+  Firebase Core            firebase_core               Firebase initialization
+  Stripe (via backend)     Not a direct SDK — via API  Payment processing & KYC
+  Google Fonts             google_fonts                Custom typography (Roboto, Raleway)
+  Syncfusion Charts        syncfusion_flutter_charts   Data visualization (likely funds)
+  Clipboard                clipboard                   Copy link URLs
+  Share Plus               share_plus                  Share content links
+  URL Launcher             easy_url_launcher           Open external URLs
+  Custom Tabs              flutter_custom_tabs         In-app browser for web content
+  WebView                  webview_flutter             Embedded web views (privacy, etc.)
+  File Picker              file_picker                 Select files from device
+  Photo Manager            photo_manager               Access device gallery
+  Permission Handler       permission_handler          Runtime permissions (camera, storage)
+  Country Picker           country_picker_pro          Country selection for banking
+  IBAN Validation          iban                        International bank number validation
+
+API ENDPOINTS SUMMARY:
+  Base URL: https://admez-backend-uw7j.onrender.com
+  AWS Base: https://admez.s3.eu-north-1.amazonaws.com
+  Auth:     /account/login, /account/validate, /account/refresh
+  FCM:      /fcm/registration, /fcm/remove
+
+
+================================================================================
+10. TESTING STRATEGY
+================================================================================
+
+CURRENT STATE: MINIMAL
+
+  - Only 1 test file exists: test/widget_test.dart
+  - This is the default Flutter template test, not a custom test
+  - No unit tests for business logic, use cases, or repositories
+  - No widget tests for custom widgets
+  - No integration tests
+  - No BLoC tests
+
+TEST COVERAGE: Effectively 0%
+
+TESTING FRAMEWORKS:
+  - flutter_test (dev dependency) — Flutter's built-in testing framework
+  - No additional testing packages (no mockito, bloc_test, etc.)
+
+
+================================================================================
+11. CODE QUALITY & BEST PRACTICES
+================================================================================
+
+STRENGTHS:
+  ✓ Clean Architecture consistently applied across all features
+  ✓ Separation of concerns (data / domain / presentation layers)
+  ✓ Dependency injection with get_it
+  ✓ Functional error handling with Either<Failure, T>
+  ✓ Abstract repository interfaces in domain layer
+  ✓ Dedicated use case classes for business operations
+  ✓ Comprehensive banking validation for 100+ countries
+  ✓ Token refresh mechanism with automatic retry
+  ✓ Reusable widgets (CustomButton, CustomTextField)
+  ✓ Centralized design tokens (colors, text styles)
+
+AREAS FOR IMPROVEMENT:
+
+  Naming Conventions:
+  ✗ Inconsistent casing: some classes use lowerCamelCase (e.g., loginBloc, homePage,
+    remoteDataSource) instead of UpperCamelCase as per Dart conventions
+  ✗ Some file names don't follow Dart conventions (e.g., login&register.dart with
+    special characters in file names)
+  ✗ Typos in names: "SharedPrefrenceServices" (should be "Preference"),
+    "remoetDataSource" (should be "remote"), "MeidaCreationRepo" (should be "Media")
+  ✗ Parameter names like "BuildContext" capitalized instead of lowercase
+
+  Null Safety:
+  ✓ Uses Dart 3.7 with null safety enabled
+  ✓ Nullable types used appropriately (String?, etc.)
+  ✗ Some places use `late` keyword where nullable types would be safer
+
+  Error Handling:
+  ✗ Many `print()` statements used for debugging instead of proper logging
+  ✗ Connectivity check (isInternetAvailable) is stubbed to always return true
+  ✗ Some error paths throw raw strings instead of typed exceptions
+  ✗ Not all BLoC error states appear to be fully handled in UI
+
+  Code Organization:
+  ✗ serviceLocator.dart is 196 lines and growing — could be split by feature
+  ✗ BankingRequirements.dart is 1832 lines — could be split or loaded from config
+  ✗ Some unused dependencies in pubspec.yaml (animated_splash_screen, awesome_bottom_bar,
+    salomon_bottom_bar)
+  ✗ File "a.dart" in createLink/presentation/widgets/ (unnamed/temporary file)
+
+  Documentation:
+  ✗ No dartdoc comments on public APIs
+  ✗ No README documentation about app architecture or setup
+  ✗ Some inline comments but inconsistent
+  ✗ Comments contain debug print statements
+
+  Best Practices:
+  ✗ No equatable on state/entity classes (equatable dependency exists but not widely used)
+  ✗ No JSON serialization code generation (manual fromJson)
+  ✗ No app-level ThemeData configuration
+  ✗ Debug prints should use debugPrint or a logger
+  ✗ The description in pubspec.yaml is still the default template text
+  ✗ No .env or environment configuration for different build flavors
+
+
+================================================================================
+12. ARCHITECTURE DIAGRAM
+================================================================================
+
+  ┌─────────────────────────────────────────────────────────────────────────┐
+  │                           PRESENTATION LAYER                           │
+  │                                                                         │
+  │  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐               │
+  │  │  Create   │  │  Funds   │  │  Links   │  │ Settings │  ← Screens   │
+  │  │  Link     │  │  Screen  │  │  Screen  │  │  Screen  │               │
+  │  └────┬─────┘  └────┬─────┘  └────┬─────┘  └────┬─────┘               │
+  │       │              │              │              │                     │
+  │  ┌────▼─────┐  ┌────▼─────┐  ┌────▼─────┐  ┌────▼─────┐               │
+  │  │ MediaBloc │  │FundsBloc │  │LinksBloc │  │Settings  │  ← BLoC      │
+  │  │          │  │WithdrawB  │  │DetailsB  │  │Bloc      │               │
+  │  └────┬─────┘  └────┬─────┘  └────┬─────┘  └────┬─────┘               │
+  │       │              │              │              │                     │
+  │  Events ↕ States     │              │              │                     │
+  └───────┼──────────────┼──────────────┼──────────────┼─────────────────────┘
+          │              │              │              │
+  ┌───────┼──────────────┼──────────────┼──────────────┼─────────────────────┐
+  │       │         DOMAIN LAYER        │              │                     │
+  │       │              │              │              │                     │
+  │  ┌────▼─────┐  ┌────▼─────┐  ┌────▼─────┐  ┌────▼─────┐               │
+  │  │ Upload   │  │  Funds   │  │ GetLinks │  │ Settings │  ← Use Cases  │
+  │  │ Media UC │  │  UC      │  │ UC       │  │ UC       │               │
+  │  │ Upload   │  │Withdraw  │  │LinkDet   │  │          │               │
+  │  │ Files UC │  │  UC      │  │ UC       │  │          │               │
+  │  └────┬─────┘  └────┬─────┘  └────┬─────┘  └────┬─────┘               │
+  │       │              │              │              │                     │
+  │  ┌────▼─────┐  ┌────▼─────┐  ┌────▼─────┐  ┌────▼─────┐               │
+  │  │ Media    │  │ Funds    │  │ Link     │  │Settings  │  ← Repo       │
+  │  │ Repo     │  │ Repo     │  │ Repo     │  │ Repo     │    Interfaces │
+  │  │(abstract)│  │(abstract)│  │(abstract)│  │(abstract)│               │
+  │  └────┬─────┘  └────┬─────┘  └────┬─────┘  └────┬─────┘               │
+  │       │              │              │              │                     │
+  │  Entities:   MediaCreatedEntity  FundsEntity  LinkEntity  SettingsEntity│
+  │              TokenEntity         Payout       LinkDetEntity BankEntity  │
+  └───────┼──────────────┼──────────────┼──────────────┼─────────────────────┘
+          │              │              │              │
+  ┌───────┼──────────────┼──────────────┼──────────────┼─────────────────────┐
+  │       │          DATA LAYER         │              │                     │
+  │       │              │              │              │                     │
+  │  ┌────▼─────┐  ┌────▼─────┐  ┌────▼─────┐  ┌────▼─────┐               │
+  │  │ Media    │  │ Funds    │  │ Link     │  │Settings  │  ← Repo       │
+  │  │ RepoImpl │  │ RepoImpl │  │ RepoImpl │  │ RepoImpl │    Impls      │
+  │  └────┬─────┘  └────┬─────┘  └────┬─────┘  └────┬─────┘               │
+  │       │              │              │              │                     │
+  │  ┌────▼─────┐  ┌────▼─────┐  ┌────▼─────┐  ┌────▼─────┐               │
+  │  │ Remote   │  │ Remote   │  │ Remote   │  │ Remote   │  ← Data       │
+  │  │DataSource│  │DataSource│  │DataSource│  │DataSource│    Sources    │
+  │  └────┬─────┘  └────┬─────┘  └────┬─────┘  └────┬─────┘               │
+  │       │              │              │              │                     │
+  │       └──────────────┴──────────────┴──────────────┘                     │
+  │                              │                                           │
+  │                     ┌────────▼────────┐                                  │
+  │                     │   DioClient     │  ← HTTP Client                  │
+  │                     │ (with Interceptors) │                              │
+  │                     └────────┬────────┘                                  │
+  │                              │                                           │
+  │                     Models (fromJson/toJson)                             │
+  └──────────────────────────────┼───────────────────────────────────────────┘
+                                 │
+  ┌──────────────────────────────┼───────────────────────────────────────────┐
+  │                    EXTERNAL SERVICES                                     │
+  │                              │                                           │
+  │  ┌───────────────┐  ┌───────▼────────┐  ┌──────────────┐               │
+  │  │  Firebase FCM  │  │ Admez Backend  │  │   AWS S3     │               │
+  │  │ (Push Notifs)  │  │  (Render.com)  │  │ (eu-north-1) │               │
+  │  └───────────────┘  └───────┬────────┘  └──────────────┘               │
+  │                              │                                           │
+  │                     ┌────────▼────────┐                                  │
+  │                     │     Stripe      │  ← Payment Processing           │
+  │                     │   (via Backend) │                                  │
+  │                     └─────────────────┘                                  │
+  └──────────────────────────────────────────────────────────────────────────┘
+
+  CROSS-CUTTING CONCERNS:
+
+  ┌──────────────────────────────────────────────────────────────────────────┐
+  │  get_it (Service Locator) ─── serviceLocator.dart                       │
+  │  SharedPreferences ────────── core/SharedPref/SharedPrefService.dart     │
+  │  App Colors ───────────────── core/utils/colors/appColors.dart           │
+  │  App Text Styles ──────────── core/utils/textStyles/textStyles.dart      │
+  │  Validators ───────────────── core/utils/validators/ (13 files)          │
+  │  Banking Requirements ─────── core/utils/banking/BankingRequirements.dart│
+  └──────────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+13. POTENTIAL IMPROVEMENTS
+================================================================================
+
+ARCHITECTURE ENHANCEMENTS:
+
+  1. Split serviceLocator.dart
+     The 196-line service locator will grow with new features. Consider splitting
+     registrations into feature-specific injection modules:
+       - lib/di/auth_injection.dart
+       - lib/di/funds_injection.dart
+       - lib/di/links_injection.dart
+       - etc.
+
+  2. Add a proper app-level ThemeData
+     Currently, colors and styles are defined in utility classes but not integrated
+     into MaterialApp's ThemeData. A proper theme would enable Theme.of(context)
+     access and allow dark mode support.
+
+  3. Implement proper error state handling
+     Add a dedicated ErrorState to all BLoCs and display user-friendly error
+     messages in the UI. Consider a global error handler.
+
+  4. Add a Connectivity Layer
+     The isInternetAvailable() function is currently a stub returning true.
+     Implement real connectivity detection using connectivity_plus package.
+
+  5. Consider Equatable Adoption
+     The equatable package is already a dependency but entities/states don't
+     extend Equatable. This would improve BLoC state comparison efficiency.
+
+PERFORMANCE OPTIMIZATION:
+
+  1. Lazy Loading for Routes
+     Consider lazy-loading feature modules to reduce initial app load time.
+
+  2. Image Optimization
+     The cached_network_image is good, but consider adding image resize
+     parameters to AWS S3 URLs to serve appropriately sized thumbnails.
+
+  3. Pagination for Links List
+     If the user creates many links, the links list should support pagination
+     to avoid loading all links at once.
+
+  4. Reduce Unused Dependencies
+     Remove packages that appear unused: animated_splash_screen,
+     awesome_bottom_bar, salomon_bottom_bar. This reduces app binary size.
+
+CODE ORGANIZATION:
+
+  1. Fix Naming Conventions
+     - Rename classes to follow UpperCamelCase: loginBloc → LoginBloc,
+       homePage → HomePage, remoteDataSource → RemoteDataSource
+     - Fix typos: SharedPrefrenceServices → SharedPreferenceServices,
+       MeidaCreationRepo → MediaCreationRepo, remoetDataSource → remoteDataSource
+     - Remove special characters from file names: login&register.dart → login_register.dart
+
+  2. Remove/Rename Temporary Files
+     - Features/createLink/presentation/widgets/a.dart appears to be a temporary file
+
+  3. Add JSON Serialization Code Generation
+     Consider using json_serializable + build_runner or freezed for type-safe,
+     generated serialization code instead of manual fromJson() methods.
+
+  4. Implement Proper Logging
+     Replace print()/debugPrint() calls with a structured logging solution
+     (e.g., logger package) with log levels.
+
+  5. Add Code Documentation
+     Add dartdoc comments to all public classes, methods, and properties.
+     Document the architecture in the README.md.
+
+MISSING FEATURES / FUNCTIONALITY GAPS:
+
+  1. Registration Flow
+     No explicit user registration screen found — only login. Consider
+     adding a full registration flow if not handled via web.
+
+  2. Offline Support
+     No offline-first strategy. Consider adding local database (Hive/Isar)
+     for caching link data and supporting offline viewing.
+
+  3. Analytics
+     No analytics integration (Firebase Analytics, Mixpanel, etc.) for
+     tracking user behavior and app usage metrics.
+
+  4. Crash Reporting
+     No crash reporting service (Firebase Crashlytics, Sentry, etc.)
+     for monitoring production errors.
+
+  5. Deep Linking
+     No deep link handling for sharing created links back into the app.
+
+  6. Localization (i18n)
+     All strings are hardcoded in English. Consider using Flutter's
+     localization framework for multi-language support.
+
+  7. Testing Infrastructure
+     No tests exist. Priority additions:
+     - BLoC tests for all state management classes
+     - Unit tests for validators and use cases
+     - Widget tests for custom components
+     - Integration tests for critical user flows
+
+  8. CI/CD Pipeline
+     No CI/CD configuration visible. Consider adding GitHub Actions or
+     similar for automated testing and deployment.
+
+  9. Environment Configuration
+     API URLs are hardcoded in Strings.dart. Consider using --dart-define
+     or .env for environment-specific configuration (dev/staging/prod).
+
+  10. Security
+      Access/refresh tokens are stored in SharedPreferences (unencrypted).
+      Consider flutter_secure_storage for encrypted token persistence.
+
+
+================================================================================
+                              END OF REPORT
+================================================================================
+File: report.txt
+Total Dart Files Analyzed: 73
+Total Feature Modules: 11
+Architecture: Clean Architecture with BLoC + get_it DI
+Backend: Render.com + AWS S3
+Payment: Stripe (via backend)
+================================================================================

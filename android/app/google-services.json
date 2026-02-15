@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "655910910743",
+    "project_id": "duckie-fcm",
+    "storage_bucket": "duckie-fcm.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:655910910743:android:8a8e38d6f7a986338b9552",
+        "android_client_info": {
+          "package_name": "im.duckie.duckiehub"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCIVVP3852Z0LM5Ys6rmwMNEbT5PhE77jY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
