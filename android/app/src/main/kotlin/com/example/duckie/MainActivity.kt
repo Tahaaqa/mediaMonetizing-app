@@ -1,4 +1,4 @@
-package im.duckie.duckiehub
+package Lumio.monitizing.app
 
 import io.flutter.embedding.android.FlutterActivity
 
