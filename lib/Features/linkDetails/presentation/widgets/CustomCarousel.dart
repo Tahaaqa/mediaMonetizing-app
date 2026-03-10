@@ -167,7 +167,9 @@ class CustomCarousel extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
                 child: CachedNetworkImage(
-                  imageUrl: '${Const_Strings.aws_base_url}/$path/$imagePath',
+                  imageUrl: imagePath.startsWith('http') 
+                      ? imagePath 
+                      : '${Const_Strings.aws_base_url}/$path/$imagePath',
                   placeholder:
                       (context, url) => Container(
                         color: Colors.grey[200],

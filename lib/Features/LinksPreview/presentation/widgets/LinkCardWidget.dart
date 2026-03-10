@@ -151,7 +151,9 @@ class Linkcardwidget extends StatelessWidget {
                           borderRadius: BorderRadius.circular(8),
                           child: isMedia
                               ? CachedNetworkImage(
-                            imageUrl: "${Const_Strings.aws_base_url}/${link.thumbnailsPath!}/${link.image}",
+                            imageUrl: link.image.startsWith('http')
+                                ? link.image
+                                : "${Const_Strings.aws_base_url}/${link.thumbnailsPath!}/${link.image}",
                             placeholder: (context, url) => Container(
                               color: Colors.grey.shade100,
                               child: Center(

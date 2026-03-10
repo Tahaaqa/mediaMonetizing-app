@@ -15,6 +15,7 @@ class LinkModel extends LinkEntity {
 
   factory LinkModel.fromJson(Map<String, dynamic> json) {
     final thumbnails =
+        (json["thumbnailsUrl"] as List?)?.cast<dynamic>() ??
         (json["thumbnailsNames"] as List?)?.cast<dynamic>() ?? const [];
     final image =
         thumbnails.isNotEmpty ? thumbnails.first?.toString() ?? '' : '';

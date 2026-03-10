@@ -49,7 +49,7 @@ class linkDetModel extends LinkDetEntity {
   factory linkDetModel.fromJson(Map<String, dynamic> json) {
     return linkDetModel(
       id: json['_id'],
-      content: List<String>.from(json['thumbnailsNames']),
+      content: List<String>.from(json['thumbnailsUrl'] ?? json['thumbnailsNames'] ?? []),
       views: json["views"],
       sales: json["sales"],
       price: double.parse(json['priceSet']['\$numberDecimal']),
