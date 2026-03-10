@@ -17,6 +17,7 @@ import '../../../../core/utils/textStyles/textStyles.dart';
 import '../../../../serviceLocator.dart';
 import '../../../bankAccountSetup/presentation/screens/bankSetupScreen.dart';
 import '../../../widgets/CustomButton.dart';
+import 'admin_verification_screen.dart';
 import 'verificationScreen.dart';
 import '../bloc/SettingsBloc/bloc.dart';
 import '../bloc/SettingsBloc/events.dart';
@@ -96,11 +97,13 @@ class _SettingPageViewState extends State<SettingPageView> {
                     _buildBankAccountSection(),
                     const SizedBox(height: 28),
 
-                    _buildVerificationSection(),
-                    const SizedBox(height: 28),
+                _buildVerificationSection(),
+                const SizedBox(height: 28),
 
-                    // Legal Section
-                    _buildLegalSection(),
+                _buildAdminSection(),
+
+                // Legal Section
+                _buildLegalSection(),
                     const SizedBox(height: 28),
 
                     // Support Section
@@ -313,6 +316,97 @@ class _SettingPageViewState extends State<SettingPageView> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildAdminSection() {
+    return BlocBuilder<SettingsBloc, SettingsState>(
+      builder: (context, state) {
+        if (state is! SettingsSuccess || !state.settings.isAdmin) {
+          return const SizedBox.shrink();
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 8.0),
+              child: Text(
+                "Admin Tools",
+                style: AppTextStyles.blackRegularText.copyWith(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: _textColor,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              decoration: BoxDecoration(
+                color: _cardColor,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.08),
+                    blurRadius: 14,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: ListTile(
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+                leading: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: Colors.purple.withOpacity(0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.verified_user, color: Colors.purple),
+                ),
+                title: Text(
+                  "Identity reviews",
+                  style: AppTextStyles.blackRegularText.copyWith(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: _textColor,
+                  ),
+                ),
+                subtitle: Text(
+                  "Manually approve or reject KYC submissions.",
+                  style: AppTextStyles.blackRegularText.copyWith(
+                    color: _secondaryTextColor,
+                    fontSize: 14,
+                  ),
+                ),
+                trailing: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: Colors.purple.withOpacity(0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    color: Colors.purple,
+                    size: 16,
+                  ),
+                ),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const AdminVerificationScreen(),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 28),
+          ],
+        );
+      },
     );
   }
 
