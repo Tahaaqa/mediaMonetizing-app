@@ -149,6 +149,20 @@ class _LoginPageViewState extends State<LoginPageView>
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: BlocListener<loginBloc, LoginState>(
+        listenWhen: (previous, current) {
+          // Once OTP flow has started (previous was OtpSentState or an OTP-phase state),
+          // let the OtpVerificationScreen handle everything — don't process here.
+          if (previous is OtpSentState ||
+              previous is OtpVerifyingState ||
+              previous is OtpResentState) {
+            return false;
+          }
+          // Also ignore OTP-specific states even on first emission
+          if (current is OtpVerifyingState || current is OtpResentState) {
+            return false;
+          }
+          return true;
+        },
         listener: (context, state) {
           if (state is OtpSentState) {
             Navigator.of(context).push(
