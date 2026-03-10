@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "655910910743",
-    "project_id": "duckie-fcm",
-    "storage_bucket": "duckie-fcm.firebasestorage.app"
+    "project_number": "274301197338",
+    "project_id": "lumio-c717b",
+    "storage_bucket": "lumio-c717b.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:655910910743:android:8a8e38d6f7a986338b9552",
+        "mobilesdk_app_id": "1:274301197338:android:4ee9bf98f1ccdca6b345a3",
         "android_client_info": {
-          "package_name": "im.duckie.duckiehub"
+          "package_name": "Lumio.monitizing.app"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCIVVP3852Z0LM5Ys6rmwMNEbT5PhE77jY"
+          "current_key": "AIzaSyBlMl1aKifLh_YAHa0eqKS5bbQFE_ORsV8"
         }
       ],
       "services": {
