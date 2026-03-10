@@ -18,7 +18,7 @@ import '../../../../core/utils/textStyles/textStyles.dart';
 import '../../../../serviceLocator.dart';
 import '../../../bankAccountSetup/presentation/screens/bankSetupScreen.dart';
 import '../../../widgets/CustomButton.dart';
-import 'admin_verification_screen.dart';
+import 'package:Admez/Features/Settings/presentation/widgets/admin_verification_screen.dart';
 import 'verificationScreen.dart';
 import '../bloc/SettingsBloc/bloc.dart';
 import '../bloc/SettingsBloc/events.dart';
