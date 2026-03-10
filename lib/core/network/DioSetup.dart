@@ -14,7 +14,7 @@ class DioClient {
           baseUrl: Const_Strings.base_url,
           // 60s connect timeout — Render free tier can take 30-60s to wake up
           connectTimeout: const Duration(seconds: 60),
-          receiveTimeout: const Duration(seconds: 30),
+          receiveTimeout: const Duration(seconds: 120),
           validateStatus: (status) {
             return status! < 487;
           },

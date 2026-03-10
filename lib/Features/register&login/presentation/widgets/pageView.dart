@@ -851,3 +851,15 @@ class _LoginPageViewState extends State<LoginPageView>
       );
     }
   }
+
+  void _submitForm() {
+    if (_formKey.currentState!.validate()) {
+      context.read<loginBloc>().add(
+        AuthLoginEvent(
+          email: email.text.trim(),
+          password: password.text.trim(),
+        ),
+      );
+    }
+  }
+}
