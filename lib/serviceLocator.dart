@@ -88,7 +88,16 @@ Future<void> SetupServiceLocator () async {
   getIt.registerLazySingleton<AuthRemoteDataSource>(() => AuthRemoteDataSourceImpl(getIt<DioClient>()));
   getIt.registerLazySingleton<LoginRepository>(() => loginRepoImpl(repo: getIt<AuthRemoteDataSource>()));
   getIt.registerFactory<Login>( ()=>  Login(getIt<LoginRepository>()));
-  getIt.registerFactory<loginBloc>( ()=>  loginBloc(getIt<Login>() ,getIt<SharedPrefrenceServices>()  ));
+  getIt.registerFactory<Register>( ()=>  Register(getIt<LoginRepository>()));
+  getIt.registerFactory<VerifyOtp>( ()=>  VerifyOtp(getIt<LoginRepository>()));
+  getIt.registerFactory<ResendOtp>( ()=>  ResendOtp(getIt<LoginRepository>()));
+  getIt.registerFactory<loginBloc>( ()=>  loginBloc(
+    getIt<Login>(),
+    getIt<Register>(),
+    getIt<VerifyOtp>(),
+    getIt<ResendOtp>(),
+    getIt<SharedPrefrenceServices>(),
+  ));
 
 
 
@@ -107,7 +116,7 @@ Future<void> SetupServiceLocator () async {
   getIt.registerLazySingleton<MediaCreationRepository>(() => MediaCreationRepoImpl(remote: getIt<MediaRemoteDataSource>()));
   getIt.registerFactory<UploadMediasUseCase>( ()=> UploadMediasUseCase(getIt<MediaCreationRepository>()));
   getIt.registerFactory<UploadFilesUseCase>( ()=> UploadFilesUseCase(getIt<MediaCreationRepository>()));
-  getIt.registerFactory<MediaCreationBloc>(()=>  MediaCreationBloc(getIt<UploadMediasUseCase>() , getIt<UploadFilesUseCase>() , getIt<DioClient>()));
+  getIt.registerFactory<MediaCreationBloc>(()=>  MediaCreationBloc(getIt<UploadMediasUseCase>() , getIt<UploadFilesUseCase>()));
 
 
 

@@ -27,6 +27,8 @@ class _FundsViewState extends State<FundsView>
     with SingleTickerProviderStateMixin {
   late List<Payout> payoutsList;
   late int currentAmount;
+  String verificationStatus = 'unverified';
+  bool canWithdrawFunds = false;
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
@@ -72,6 +74,8 @@ class _FundsViewState extends State<FundsView>
               setState(() {
                 payoutsList = state.funds.payouts;
                 currentAmount = state.funds.available;
+                verificationStatus = state.funds.verificationStatus;
+                canWithdrawFunds = state.funds.canWithdraw;
               });
             }
             if (state is FundsFailed) {
@@ -219,7 +223,8 @@ class _FundsViewState extends State<FundsView>
                                 builder: (context, state) {
                                   final isWithdrawLoading =
                                       state is WithdrawLoading;
-                                  final canWithdraw = currentAmount > 0;
+                                  final canWithdraw =
+                                      currentAmount > 0 && canWithdrawFunds;
 
                                   return SizedBox(
                                     width: double.infinity,
@@ -284,6 +289,27 @@ class _FundsViewState extends State<FundsView>
                               ),
 
                               const SizedBox(height: 12),
+
+                              if (!canWithdrawFunds)
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.orange.withOpacity(0.08),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Text(
+                                    "You must verify your identity before withdrawing funds.",
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.orange.shade900,
+                                      height: 1.4,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+
+                              if (!canWithdrawFunds) const SizedBox(height: 12),
 
                               // Info Section
                               Container(

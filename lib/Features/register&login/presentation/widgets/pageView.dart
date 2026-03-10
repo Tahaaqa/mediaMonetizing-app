@@ -12,6 +12,7 @@ import '../../../widgets/CustomTextField.dart';
 import '../bloc/event/events.dart';
 import '../bloc/logInBloc/loginBloc.dart';
 import '../bloc/state/states.dart';
+import '../screens/OtpVerificationScreen.dart';
 
 class LoginPageView extends StatefulWidget {
   const LoginPageView({super.key});
@@ -23,10 +24,19 @@ class LoginPageView extends StatefulWidget {
 class _LoginPageViewState extends State<LoginPageView>
     with TickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
+  final _registerFormKey = GlobalKey<FormState>();
   final TextEditingController email = TextEditingController();
   final TextEditingController password = TextEditingController();
+  final TextEditingController regEmail = TextEditingController();
+  final TextEditingController regPassword = TextEditingController();
+  final TextEditingController regConfirm = TextEditingController();
   final FocusNode _emailFocus = FocusNode();
   final FocusNode _passwordFocus = FocusNode();
+  final FocusNode _regEmailFocus = FocusNode();
+  final FocusNode _regPasswordFocus = FocusNode();
+  final FocusNode _regConfirmFocus = FocusNode();
+
+  int _tabIndex = 0; // 0 = Sign In, 1 = Create Account
 
   // Professional blue color palette
   static const Color primaryBlue = Color(0xFF1E40AF); // Deep blue
@@ -86,10 +96,14 @@ class _LoginPageViewState extends State<LoginPageView>
 
     _emailFocus.addListener(_handleFocusChange);
     _passwordFocus.addListener(_handleFocusChange);
+    _regEmailFocus.addListener(_handleFocusChange);
+    _regPasswordFocus.addListener(_handleFocusChange);
+    _regConfirmFocus.addListener(_handleFocusChange);
   }
 
   void _handleFocusChange() {
-    final hasFocus = _emailFocus.hasFocus || _passwordFocus.hasFocus;
+    final hasFocus = _emailFocus.hasFocus || _passwordFocus.hasFocus ||
+        _regEmailFocus.hasFocus || _regPasswordFocus.hasFocus || _regConfirmFocus.hasFocus;
     final keyboardVisible = MediaQuery.of(context).viewInsets.bottom > 0;
 
     if (hasFocus && keyboardVisible && !_isKeyboardVisible) {
@@ -115,12 +129,15 @@ class _LoginPageViewState extends State<LoginPageView>
         systemNavigationBarIconBrightness: Brightness.dark,
       ),
     );
-    email.dispose();
-    password.dispose();
+    email.dispose(); password.dispose();
+    regEmail.dispose(); regPassword.dispose(); regConfirm.dispose();
     _emailFocus.removeListener(_handleFocusChange);
     _passwordFocus.removeListener(_handleFocusChange);
-    _emailFocus.dispose();
-    _passwordFocus.dispose();
+    _regEmailFocus.removeListener(_handleFocusChange);
+    _regPasswordFocus.removeListener(_handleFocusChange);
+    _regConfirmFocus.removeListener(_handleFocusChange);
+    _emailFocus.dispose(); _passwordFocus.dispose();
+    _regEmailFocus.dispose(); _regPasswordFocus.dispose(); _regConfirmFocus.dispose();
     super.dispose();
   }
 
@@ -133,6 +150,16 @@ class _LoginPageViewState extends State<LoginPageView>
       onTap: () => FocusScope.of(context).unfocus(),
       child: BlocListener<loginBloc, LoginState>(
         listener: (context, state) {
+          if (state is OtpSentState) {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => BlocProvider.value(
+                  value: context.read<loginBloc>(),
+                  child: OtpVerificationScreen(email: state.email),
+                ),
+              ),
+            );
+          }
           if (state is AuthLoggedInWithNoSetup) {
             Navigator.pushNamed(context, '/setup-account');
           }
@@ -225,7 +252,9 @@ class _LoginPageViewState extends State<LoginPageView>
                               bottom:
                                   keyboardHeight > 0 ? keyboardHeight + 20 : 40,
                             ),
-                            child: _buildFormSection(),
+                            child: _tabIndex == 0
+                                ? _buildFormSection()
+                                : _buildRegisterSection(),
                           ),
                         ),
                       ),
@@ -332,7 +361,9 @@ class _LoginPageViewState extends State<LoginPageView>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Welcome back text
+          // Tab switcher
+          _buildTabSwitcher(),
+          const SizedBox(height: 28),
           Text(
             "Welcome Back",
             style: TextStyle(
@@ -635,14 +666,188 @@ class _LoginPageViewState extends State<LoginPageView>
     );
   }
 
-  void _submitForm() {
-    if (_formKey.currentState!.validate()) {
+  // ─── Register section ────────────────────────────────────────────────────
+  Widget _buildRegisterSection() {
+    return Form(
+      key: _registerFormKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildTabSwitcher(),
+          const SizedBox(height: 28),
+          Text(
+            "Create Account",
+            style: TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.w800,
+              color: darkBlue,
+              letterSpacing: 0.5,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            "Enter your details to get started",
+            style: TextStyle(fontSize: 15, color: Colors.grey[600], fontWeight: FontWeight.w500),
+          ),
+          const SizedBox(height: 32),
+          _buildFieldLabel("Email Address"),
+          const SizedBox(height: 8),
+          _buildStyledTextField(
+            controller: regEmail,
+            focusNode: _regEmailFocus,
+            hintText: 'Enter your email',
+            icon: Icons.email_outlined,
+            validator: validateEmail,
+            textInputAction: TextInputAction.next,
+            onFieldSubmitted: (_) => FocusScope.of(context).requestFocus(_regPasswordFocus),
+          ),
+          const SizedBox(height: 22),
+          _buildFieldLabel("Password"),
+          const SizedBox(height: 8),
+          _buildStyledTextField(
+            controller: regPassword,
+            focusNode: _regPasswordFocus,
+            hintText: 'Create a password',
+            icon: Icons.lock_outline_rounded,
+            validator: validatePassword,
+            obsucreText: true,
+            textInputAction: TextInputAction.next,
+            onFieldSubmitted: (_) => FocusScope.of(context).requestFocus(_regConfirmFocus),
+          ),
+          const SizedBox(height: 22),
+          _buildFieldLabel("Confirm Password"),
+          const SizedBox(height: 8),
+          _buildStyledTextField(
+            controller: regConfirm,
+            focusNode: _regConfirmFocus,
+            hintText: 'Confirm your password',
+            icon: Icons.lock_outline_rounded,
+            validator: (val) {
+              if (val == null || val.isEmpty) return 'Please confirm your password';
+              if (val != regPassword.text) return 'Passwords do not match';
+              return null;
+            },
+            obsucreText: true,
+            textInputAction: TextInputAction.done,
+            onFieldSubmitted: (_) => _submitRegister(),
+          ),
+          const SizedBox(height: 32),
+          // Sign Up button
+          Container(
+            width: double.infinity,
+            height: 56,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [accentBlue, primaryBlue],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: accentBlue.withOpacity(0.4),
+                  blurRadius: 15,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: _submitRegister,
+                borderRadius: BorderRadius.circular(16),
+                child: BlocBuilder<loginBloc, LoginState>(
+                  builder: (context, state) {
+                    if (state is AuthLoading) {
+                      return const Center(
+                        child: SizedBox(
+                          width: 24, height: 24,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        ),
+                      );
+                    }
+                    return const Center(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text('Create Account',
+                              style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                  letterSpacing: 0.5)),
+                          SizedBox(width: 10),
+                          Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 22),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+        ],
+      ),
+    );
+  }
+
+  // ─── Tab switcher ─────────────────────────────────────────────────────────
+  Widget _buildTabSwitcher() {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Colors.grey[100],
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          _buildTab("Sign In", 0),
+          _buildTab("Create Account", 1),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTab(String label, int index) {
+    final isActive = _tabIndex == index;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => setState(() => _tabIndex = index),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: isActive ? Colors.white : Colors.transparent,
+            borderRadius: BorderRadius.circular(11),
+            boxShadow: isActive
+                ? [BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 8, offset: const Offset(0, 2))]
+                : [],
+          ),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+              color: isActive ? const Color(0xFF1E40AF) : Colors.grey[500],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _submitRegister() {
+    if (_registerFormKey.currentState!.validate()) {
       context.read<loginBloc>().add(
-        AuthLoginEvent(
-          email: email.text.trim(),
-          password: password.text.trim(),
+        AuthRegisterEvent(
+          email: regEmail.text.trim(),
+          password: regPassword.text.trim(),
         ),
       );
     }
   }
-}

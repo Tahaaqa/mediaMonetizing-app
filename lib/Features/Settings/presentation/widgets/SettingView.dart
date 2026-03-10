@@ -17,6 +17,7 @@ import '../../../../core/utils/textStyles/textStyles.dart';
 import '../../../../serviceLocator.dart';
 import '../../../bankAccountSetup/presentation/screens/bankSetupScreen.dart';
 import '../../../widgets/CustomButton.dart';
+import 'verificationScreen.dart';
 import '../bloc/SettingsBloc/bloc.dart';
 import '../bloc/SettingsBloc/events.dart';
 import '../bloc/SettingsBloc/state.dart';
@@ -93,6 +94,9 @@ class _SettingPageViewState extends State<SettingPageView> {
 
                     // Bank Account Section
                     _buildBankAccountSection(),
+                    const SizedBox(height: 28),
+
+                    _buildVerificationSection(),
                     const SizedBox(height: 28),
 
                     // Legal Section
@@ -309,6 +313,126 @@ class _SettingPageViewState extends State<SettingPageView> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildVerificationSection() {
+    return BlocBuilder<SettingsBloc, SettingsState>(
+      builder: (context, state) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 8.0),
+              child: Text(
+                "Identity Verification",
+                style: AppTextStyles.blackRegularText.copyWith(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: _textColor,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              decoration: BoxDecoration(
+                color: _cardColor,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.06),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: state is SettingsSuccess
+                  ? _buildVerificationCard(state)
+                  : _buildSkeletonCard(),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildVerificationCard(SettingsSuccess state) {
+    final verificationStatus = state.settings.verificationStatus;
+    final requiresAction = verificationStatus != 'verified';
+
+    Color statusColor;
+    String subtitle;
+    IconData icon;
+
+    switch (verificationStatus) {
+      case 'verified':
+        statusColor = Colors.green;
+        subtitle = 'Verified. You can withdraw your funds.';
+        icon = Icons.verified_user_rounded;
+        break;
+      case 'pending_verification':
+        statusColor = Colors.orange;
+        subtitle = 'Your documents are under manual review.';
+        icon = Icons.pending_actions_rounded;
+        break;
+      case 'rejected':
+        statusColor = Colors.red;
+        subtitle = 'Your last submission was rejected. Please upload again.';
+        icon = Icons.error_outline_rounded;
+        break;
+      default:
+        statusColor = _primaryColor;
+        subtitle = 'Required before withdrawing funds.';
+        icon = Icons.badge_outlined;
+    }
+
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      leading: Container(
+        width: 50,
+        height: 50,
+        decoration: BoxDecoration(
+          color: statusColor.withOpacity(0.1),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, color: statusColor, size: 24),
+      ),
+      title: Text(
+        "Identity Verification",
+        style: AppTextStyles.blackRegularText.copyWith(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: _textColor,
+        ),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: AppTextStyles.blackRegularText.copyWith(
+          color: statusColor,
+          fontSize: 14,
+        ),
+      ),
+      trailing: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: statusColor.withOpacity(0.1),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          requiresAction ? Icons.arrow_forward_ios_rounded : Icons.check_rounded,
+          color: statusColor,
+          size: 16,
+        ),
+      ),
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => const VerificationScreen()),
+        ).then((_) {
+          context.read<SettingsBloc>().add(SettingsFetch());
+        });
+      },
     );
   }
 

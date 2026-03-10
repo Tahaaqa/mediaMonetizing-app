@@ -19,10 +19,3 @@ class MediaFailed extends MediaState {
 class MediaLoading extends MediaState {
   MediaLoading();
 }
-
-class NeedKyc extends MediaState {
-  NeedKyc();
-}
-class KycChecking extends MediaState {
-  KycChecking();
-}

@@ -15,7 +15,6 @@ import '../../../../core/utils/consts/allowedExtensionForFiles.dart';
 import '../../../../core/utils/loader/BasicLoaderIndicator.dart';
 import '../../../../core/utils/textStyles/textStyles.dart';
 import '../../../../core/utils/validators/priceValidator.dart';
-import '../../../Settings/presentation/widgets/verificationScreen.dart';
 import '../../../widgets/CustomButton.dart';
 import '../../domain/entity/MediaCreatedEntity.dart';
 import '../bloc/CreateMediaBloc.dart';
@@ -624,12 +623,6 @@ class _CreateLinkPageViewState extends State<CreateLinkPageView> {
   Widget build(BuildContext context) {
     return BlocListener<MediaCreationBloc, MediaState>(
       listener: (context, state) {
-        if (state is NeedKyc) {
-          Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (context) => VerificationScreen()));
-        }
-
         if (state is MediaLoading) {
           // To show the panel
           ProcessingPanel.show(
@@ -776,15 +769,6 @@ class _CreateLinkPageViewState extends State<CreateLinkPageView> {
 
                         BlocBuilder<MediaCreationBloc, MediaState>(
                           builder: (context, state) {
-                            if (state is KycChecking) {
-                              return _buildGenerateLinkButton(
-                                isEnabled: false,
-                                onPressed: () {},
-                                text: 'Checking...',
-                                isLoading: true,
-                              );
-                            }
-
                             if (state is MediaFailed) {
                               return _buildGenerateLinkButton(
                                 isEnabled: true,
