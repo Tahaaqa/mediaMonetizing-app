@@ -8,6 +8,7 @@ import 'package:flutter_skeleton_ui/flutter_skeleton_ui.dart';
 import 'package:material_dialogs/dialogs.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../../../../core/FCM/NotificationsInit.dart';
+import '../../../../core/network/DioSetup.dart';
 import '../../../../core/SharedPref/SharedPrefService.dart';
 import '../../../../core/utils/CustomSnackBar.dart';
 import '../../../../core/utils/colors/appColors.dart';
@@ -37,6 +38,7 @@ class _SettingPageViewState extends State<SettingPageView> {
   final Color _cardColor = Colors.white;
   final Color _textColor = Color(0xFF1F2937);
   final Color _secondaryTextColor = Color(0xFF6B7280);
+  bool _launchingStripe = false;
 
   Future<void> _launchWithCustomTabs(String url) async {
     try {
@@ -57,6 +59,50 @@ class _SettingPageViewState extends State<SettingPageView> {
     } catch (e) {
       debugPrint('Custom Tabs error: $e');
       rethrow;
+    }
+  }
+
+  Future<void> _launchStripeOnboarding() async {
+    if (_launchingStripe) return;
+    setState(() {
+      _launchingStripe = true;
+    });
+
+    try {
+      final response =
+          await getIt<DioClient>().dio.post('/stripe-setup/account-link');
+      final data = response.data['data'];
+
+      if (data != null && data['url'] != null) {
+        await _launchWithCustomTabs(data['url']);
+      } else if (data != null && data['alreadyOnboarded'] == true) {
+        if (mounted) {
+          showCustomSnackBar(
+            context,
+            'Stripe payouts are already enabled for this account.',
+          );
+        }
+      } else {
+        final message =
+            response.data['message'] ??
+            'Unable to open Stripe onboarding. Please try again.';
+        if (mounted) {
+          showCustomSnackBar(context, message);
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        showCustomSnackBar(
+          context,
+          'Failed to contact Stripe. Please try again in a moment.',
+        );
+      }
+    } finally {
+      if (!mounted) return;
+      setState(() {
+        _launchingStripe = false;
+      });
+      context.read<SettingsBloc>().add(SettingsFetch());
     }
   }
 
@@ -91,6 +137,9 @@ class _SettingPageViewState extends State<SettingPageView> {
                   children: [
                     // Header
                     _buildHeader(),
+                    const SizedBox(height: 28),
+
+                    _buildStripeAccountSection(),
                     const SizedBox(height: 28),
 
                     // Bank Account Section
@@ -164,6 +213,46 @@ class _SettingPageViewState extends State<SettingPageView> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildStripeAccountSection() {
+    return BlocBuilder<SettingsBloc, SettingsState>(
+      builder: (context, state) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 8.0),
+              child: Text(
+                "Stripe payouts",
+                style: AppTextStyles.blackRegularText.copyWith(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: _textColor,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              decoration: BoxDecoration(
+                color: _cardColor,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.06),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: state is SettingsSuccess
+                  ? _buildStripeAccountCard(state)
+                  : _buildSkeletonCard(),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -269,6 +358,56 @@ class _SettingPageViewState extends State<SettingPageView> {
         },
       ),
     );
+  }
+
+  Color _stripeStatusColor(String status, bool hasAccount) {
+    if (!hasAccount) return Colors.orange;
+    switch (status) {
+      case 'verified':
+        return Colors.green;
+      case 'pending':
+        return Colors.orange;
+      default:
+        return Colors.redAccent;
+    }
+  }
+
+  String _stripeStatusSubtitle(String status, bool hasAccount) {
+    if (!hasAccount) {
+      return "Create your Stripe Connect account to enable payouts.";
+    }
+    switch (status) {
+      case 'verified':
+        return "Stripe payouts are ready. You can receive transfers.";
+      case 'pending':
+        return "Stripe is reviewing your information. We'll notify you once it's done.";
+      default:
+        return "Action required in Stripe before payouts can be sent.";
+    }
+  }
+
+  String _stripeStatusLabel(String status, bool hasAccount) {
+    if (!hasAccount) return "Not started";
+    switch (status) {
+      case 'verified':
+        return "Verified";
+      case 'pending':
+        return "Pending";
+      default:
+        return "Action needed";
+    }
+  }
+
+  IconData _stripeStatusIcon(String status, bool hasAccount) {
+    if (!hasAccount) return Icons.link_off_rounded;
+    switch (status) {
+      case 'verified':
+        return Icons.verified_rounded;
+      case 'pending':
+        return Icons.pending_actions_rounded;
+      default:
+        return Icons.error_outline_rounded;
+    }
   }
 
   Widget _buildLegalSection() {
@@ -407,6 +546,94 @@ class _SettingPageViewState extends State<SettingPageView> {
           ],
         );
       },
+    );
+  }
+
+  Widget _buildStripeAccountCard(SettingsSuccess state) {
+    final hasAccount = (state.settings.stripeAccountId ?? '').isNotEmpty;
+    final needsOnboarding = state.settings.stripeOnboardingRequired;
+    final stripeStatus = state.settings.stripeAccountStatus;
+    final statusColor = _stripeStatusColor(stripeStatus, hasAccount);
+    final subtitle = _stripeStatusSubtitle(stripeStatus, hasAccount);
+    final statusLabel = _stripeStatusLabel(stripeStatus, hasAccount);
+    final icon = _stripeStatusIcon(stripeStatus, hasAccount);
+    final ctaLabel =
+        hasAccount ? "Continue payout setup" : "Create Stripe account";
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ListTile(
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+          leading: Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(
+              color: statusColor.withOpacity(0.12),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: statusColor, size: 24),
+          ),
+          title: Text(
+            "Stripe payouts",
+            style: AppTextStyles.blackRegularText.copyWith(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: _textColor,
+            ),
+          ),
+          subtitle: Text(
+            subtitle,
+            style: AppTextStyles.blackRegularText.copyWith(
+              color: statusColor,
+              fontSize: 14,
+            ),
+          ),
+          trailing: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: statusColor.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              statusLabel,
+              style: TextStyle(
+                color: statusColor,
+                fontWeight: FontWeight.w600,
+                fontSize: 12,
+              ),
+            ),
+          ),
+          onTap: needsOnboarding ? _launchStripeOnboarding : null,
+        ),
+        if (needsOnboarding)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Custombutton(
+              height: 48,
+              color: _launchingStripe ? Colors.grey.shade300 : _primaryColor,
+              onPressed:
+                  _launchingStripe ? () {} : () => _launchStripeOnboarding(),
+              child: _launchingStripe
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                    )
+                  : Text(
+                      ctaLabel,
+                      style: AppTextStyles.blackRegularText.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+            ),
+          ),
+      ],
     );
   }
 
