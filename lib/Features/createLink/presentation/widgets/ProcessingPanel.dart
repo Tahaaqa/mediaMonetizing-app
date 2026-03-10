@@ -12,9 +12,18 @@ class ProcessingPanel {
     final random = Random();
     Timer? progressTimer;
     Timer? frozenProgressTimer;
-
     bool isClosing = false;
     bool isFrozen = false;
+    // StatefulBuilder setState ref — set once builder runs
+    StateSetter? _setState;
+
+    void safeSetState(VoidCallback fn) {
+      if (!isClosing && _setState != null) {
+        try {
+          _setState!(fn);
+        } catch (_) {}
+      }
+    }
 
     showModalBottomSheet(
       context: context,
@@ -23,46 +32,46 @@ class ProcessingPanel {
       isDismissible: false,
       enableDrag: false,
       builder: (context) {
-        // Phase 1: Initial processing (0-40%) - 40 seconds
-        // Phase 2: Middle processing (40-70%) - 40 seconds
-        // Phase 3: Final processing (70-85%) - 40 seconds
-        // Then freeze at 85% and increment 1% every 20 seconds
-
         progressTimer = Timer.periodic(const Duration(milliseconds: 800), (timer) {
-          if (isClosing) return;
+          if (isClosing) {
+            timer.cancel();
+            return;
+          }
+
           if (currentProgress >= 0.85) {
             isFrozen = true;
             timer.cancel();
 
-            // Start the frozen progress timer (1% every 20 seconds)
             frozenProgressTimer = Timer.periodic(const Duration(seconds: 20), (frozenTimer) {
-              currentProgress = (currentProgress + 0.01).clamp(0, 0.99);
-              (context as Element).markNeedsBuild();
+              if (isClosing) {
+                frozenTimer.cancel();
+                return;
+              }
+              safeSetState(() {
+                currentProgress = (currentProgress + 0.01).clamp(0, 0.99);
+              });
             });
             return;
           }
 
           double increment;
           if (currentProgress < 0.4) {
-            // Phase 1: 0-40% in 40 seconds
             increment = 0.005;
           } else if (currentProgress < 0.7) {
-            // Phase 2: 40-70% in 40 seconds
             increment = 0.004;
           } else {
-            // Phase 3: 70-85% in 40 seconds
             increment = 0.0025;
           }
-
-          // Add small random variation
           increment *= (0.8 + random.nextDouble() * 0.4);
 
-          currentProgress = (currentProgress + increment).clamp(0, 0.85);
-          (context as Element).markNeedsBuild();
+          safeSetState(() {
+            currentProgress = (currentProgress + increment).clamp(0, 0.85);
+          });
         });
 
         return StatefulBuilder(
           builder: (context, setState) {
+            _setState = setState; // capture setState safely
             return Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
@@ -73,7 +82,6 @@ class ProcessingPanel {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Title
                   Text(
                     "Securing and Uploading Your File",
                     style: TextStyle(
@@ -83,10 +91,7 @@ class ProcessingPanel {
                     ),
                     textAlign: TextAlign.center,
                   ),
-
                   const SizedBox(height: 8),
-
-                  // Subtitle
                   Text(
                     "Please don't turn off your phone while the process",
                     style: TextStyle(
@@ -95,14 +100,10 @@ class ProcessingPanel {
                     ),
                     textAlign: TextAlign.center,
                   ),
-
                   const SizedBox(height: 40),
-
-                  // Single circular progress indicator
                   Stack(
                     alignment: Alignment.center,
                     children: [
-                      // Background circle
                       Container(
                         width: 120,
                         height: 120,
@@ -111,8 +112,6 @@ class ProcessingPanel {
                           color: Color(0xFFDEEFFF),
                         ),
                       ),
-
-                      // Progress circle
                       SizedBox(
                         width: 100,
                         height: 100,
@@ -125,8 +124,6 @@ class ProcessingPanel {
                           ),
                         ),
                       ),
-
-                      // Percentage text
                       Text(
                         "${(currentProgress * 100).toStringAsFixed(0)}%",
                         style: TextStyle(
@@ -137,10 +134,7 @@ class ProcessingPanel {
                       ),
                     ],
                   ),
-
                   const SizedBox(height: 30),
-
-                  // Status message (only shows when frozen)
                   if (isFrozen)
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -157,10 +151,7 @@ class ProcessingPanel {
                         ),
                       ),
                     ),
-
                   const SizedBox(height: 30),
-
-                  // Cancel button (only if provided)
                   if (onCancel != null)
                     SizedBox(
                       width: double.infinity,
@@ -177,9 +168,7 @@ class ProcessingPanel {
                         ),
                         child: const Text(
                           "Cancel Process",
-                          style: TextStyle(
-                            fontSize: 14,
-                          ),
+                          style: TextStyle(fontSize: 14),
                         ),
                       ),
                     ),
@@ -190,6 +179,8 @@ class ProcessingPanel {
         );
       },
     ).whenComplete(() {
+      isClosing = true;
+      _setState = null;
       progressTimer?.cancel();
       frozenProgressTimer?.cancel();
     });
