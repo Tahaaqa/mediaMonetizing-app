@@ -18,9 +18,22 @@ class DioInterceptors extends Interceptor {
 
   @override
   Future onError(DioException err, ErrorInterceptorHandler handler) async {
-    if (err.response?.statusCode == 488 ||
-        err.response?.data["message"].contains("#needRefresh") ||
-        err.response?.statusCode == null) {
+    final path = err.requestOptions.path;
+    // Don't try to refresh if we're already on the auth endpoints
+    final isAuthEndpoint = path.contains('/account/login') ||
+        path.contains('/account/refresh');
+
+    // Only refresh on real auth failures (401 or server-sent refresh flag)
+    // Do NOT trigger refresh on pure network errors (statusCode == null) —
+    // that means the server is down or unreachable, not an expired token.
+    final isAuthError = !isAuthEndpoint &&
+        (err.response?.statusCode == 401 ||
+            err.response?.statusCode == 488 ||
+            (err.response?.data is Map &&
+                (err.response?.data["message"]?.toString() ?? "")
+                    .contains("#needRefresh")));
+
+    if (isAuthError) {
       await refresh_access_Token();
       final newAccess = _pref.getAccessToken();
       final options = err.requestOptions;
