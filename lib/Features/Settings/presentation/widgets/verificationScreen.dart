@@ -8,6 +8,7 @@ import '../../../../core/utils/CustomSnackBar.dart';
 import '../../../../core/utils/colors/appColors.dart';
 import '../../../../core/utils/loader/BasicLoaderIndicator.dart';
 import '../../../../core/utils/textStyles/textStyles.dart';
+import '../../../../core/utils/theme/app_theme.dart';
 import '../../../../serviceLocator.dart';
 
 class VerificationScreen extends StatefulWidget {
@@ -167,24 +168,29 @@ class _VerificationScreenState extends State<VerificationScreen> {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(AppRadius.card),
       child: Container(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Colors.grey.shade200),
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          border: Border.all(color: AppColors.border, width: 2),
+          boxShadow: AppShadows.hardBlack(offset: 3),
         ),
         child: Row(
           children: [
             Container(
-              width: 44,
-              height: 44,
+              width: 46,
+              height: 46,
               decoration: BoxDecoration(
-                color: _primaryColor.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12),
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                border: Border.all(color: AppColors.border, width: 2),
               ),
-              child: Icon(Icons.upload_file_rounded, color: _primaryColor),
+              child: const Icon(
+                Icons.upload_file_rounded,
+                color: AppColors.foreground,
+              ),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -193,22 +199,17 @@ class _VerificationScreenState extends State<VerificationScreen> {
                 children: [
                   Text(
                     title,
-                    style: AppTextStyles.blackRegularText.copyWith(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
-                    ),
+                    style: AppTextStyles.textFieldTitle,
                   ),
                   const SizedBox(height: 4),
                   Text(
                     file?.name ?? subtitle,
-                    style: AppTextStyles.caption.copyWith(
-                      color: Colors.grey.shade600,
-                    ),
+                    style: AppTextStyles.caption,
                   ),
                 ],
               ),
             ),
-            Icon(Icons.chevron_right_rounded, color: Colors.grey.shade500),
+            Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
           ],
         ),
       ),
@@ -222,171 +223,274 @@ class _VerificationScreenState extends State<VerificationScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: const Text('Identity Verification'),
-      ),
-      body: _isLoading
-          ? const Center(child: Basicloaderindicator())
-          : RefreshIndicator(
-              onRefresh: _loadVerificationStatus,
-              child: ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(24),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: AppColors.card,
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  border: Border.all(color: AppColors.border, width: 2),
+                  boxShadow: AppShadows.card,
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                child: Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => Navigator.of(context).pop(),
+                      child: Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: AppColors.background,
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                          border: Border.all(color: AppColors.border, width: 2),
+                        ),
+                        child: const Icon(
+                          Icons.arrow_back,
+                          size: 18,
+                          color: AppColors.foreground,
+                        ),
+                      ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: statusColor.withOpacity(0.12),
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Text(
-                                _statusLabel(_status),
-                                style: TextStyle(
-                                  color: statusColor,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'Upload one ID document and one selfie.',
-                          style: AppTextStyles.blueBoldTitle.copyWith(
-                            fontSize: 24,
-                            color: Colors.black87,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          'You can still create paid links without verification. Verification is only required before withdrawals.',
-                          style: AppTextStyles.caption.copyWith(
-                            color: Colors.grey.shade600,
-                            height: 1.5,
-                          ),
-                        ),
-                        if (_rejectionReason != null && _rejectionReason!.isNotEmpty) ...[
-                          const SizedBox(height: 16),
-                          Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: Colors.red.withOpacity(0.08),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Text(
-                              _rejectionReason!,
-                              style: TextStyle(color: Colors.red.shade700),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Document Type',
-                          style: AppTextStyles.blackRegularText.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        DropdownButtonFormField<String>(
-                          value: _selectedDocumentType,
-                          items: _documentTypes,
-                          decoration: InputDecoration(
-                            filled: true,
-                            fillColor: AppColors.background,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(16),
-                              borderSide: BorderSide.none,
-                            ),
-                          ),
-                          onChanged: canSubmit
-                              ? (value) {
-                                  if (value == null) return;
-                                  setState(() => _selectedDocumentType = value);
-                                }
-                              : null,
-                        ),
-                        const SizedBox(height: 18),
-                        _buildFileCard(
-                          title: 'Identity document',
-                          subtitle: 'Passport, ID card, or driving license',
-                          file: _documentImage,
-                          onTap: canSubmit ? () => _pickImage(false) : () {},
-                        ),
-                        const SizedBox(height: 14),
-                        _buildFileCard(
-                          title: 'Selfie photo',
-                          subtitle: 'A clear photo of your face',
-                          file: _selfieImage,
-                          onTap: canSubmit ? () => _pickImage(true) : () {},
-                        ),
-                        const SizedBox(height: 22),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 54,
-                          child: ElevatedButton(
-                            onPressed: canSubmit && !_isSubmitting
-                                ? _submitVerification
-                                : null,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                            ),
-                            child: _isSubmitting
-                                ? const Basicloaderindicator()
-                                : Text(
-                                    _status == 'rejected'
-                                        ? 'Submit Again'
-                                        : 'Submit Verification',
-                                  ),
-                          ),
-                        ),
-                        if (!canSubmit) ...[
-                          const SizedBox(height: 12),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
                           Text(
-                            _status == 'verified'
-                                ? 'Your identity is already verified.'
-                                : 'Your submission is pending manual review.',
-                            style: AppTextStyles.caption.copyWith(
-                              color: Colors.grey.shade600,
-                            ),
+                            'Identity Verification',
+                            style: AppTextStyles.header.copyWith(fontSize: 18),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Upload an ID and a selfie for review.',
+                            style: AppTextStyles.caption,
                           ),
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
+            Expanded(
+              child: _isLoading
+                  ? const Center(child: Basicloaderindicator())
+                  : RefreshIndicator(
+                      onRefresh: _loadVerificationStatus,
+                      child: ListView(
+                        padding: const EdgeInsets.all(20),
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: AppColors.card,
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.card),
+                              border: Border.all(
+                                color: AppColors.border,
+                                width: 2,
+                              ),
+                              boxShadow: AppShadows.card,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 6,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: statusColor.withOpacity(0.14),
+                                        borderRadius: BorderRadius.circular(
+                                          AppRadius.sm,
+                                        ),
+                                        border: Border.all(
+                                          color: AppColors.border,
+                                          width: 2,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        _statusLabel(_status),
+                                        style: TextStyle(
+                                          color: statusColor,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  'Upload one ID document and one selfie.',
+                                  style: AppTextStyles.header.copyWith(
+                                    fontSize: 22,
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  'You can still create paid links without verification. Verification is only required before withdrawals.',
+                                  style: AppTextStyles.caption.copyWith(
+                                    height: 1.5,
+                                  ),
+                                ),
+                                if (_rejectionReason != null &&
+                                    _rejectionReason!.isNotEmpty) ...[
+                                  const SizedBox(height: 16),
+                                  Container(
+                                    padding: const EdgeInsets.all(14),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.error.withOpacity(0.10),
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.card,
+                                      ),
+                                      border: Border.all(
+                                        color: AppColors.border,
+                                        width: 2,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      _rejectionReason!,
+                                      style: AppTextStyles.caption.copyWith(
+                                        color: AppColors.foreground,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: AppColors.card,
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.card),
+                              border: Border.all(
+                                color: AppColors.border,
+                                width: 2,
+                              ),
+                              boxShadow: AppShadows.card,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Document Type',
+                                  style: AppTextStyles.textFieldTitle,
+                                ),
+                                const SizedBox(height: 12),
+                                DropdownButtonFormField<String>(
+                                  value: _selectedDocumentType,
+                                  items: _documentTypes,
+                                  decoration: InputDecoration(
+                                    filled: true,
+                                    fillColor: AppColors.background,
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.input,
+                                      ),
+                                      borderSide: const BorderSide(
+                                        color: AppColors.border,
+                                        width: 2,
+                                      ),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.input,
+                                      ),
+                                      borderSide: const BorderSide(
+                                        color: AppColors.primary,
+                                        width: 2,
+                                      ),
+                                    ),
+                                  ),
+                                  onChanged: canSubmit
+                                      ? (value) {
+                                          if (value == null) return;
+                                          setState(() =>
+                                              _selectedDocumentType = value);
+                                        }
+                                      : null,
+                                ),
+                                const SizedBox(height: 18),
+                                _buildFileCard(
+                                  title: 'Identity document',
+                                  subtitle:
+                                      'Passport, ID card, or driving license',
+                                  file: _documentImage,
+                                  onTap:
+                                      canSubmit ? () => _pickImage(false) : () {},
+                                ),
+                                const SizedBox(height: 14),
+                                _buildFileCard(
+                                  title: 'Selfie photo',
+                                  subtitle: 'A clear photo of your face',
+                                  file: _selfieImage,
+                                  onTap:
+                                      canSubmit ? () => _pickImage(true) : () {},
+                                ),
+                                const SizedBox(height: 22),
+                                SizedBox(
+                                  width: double.infinity,
+                                  height: 54,
+                                  child: ElevatedButton(
+                                    onPressed: canSubmit && !_isSubmitting
+                                        ? _submitVerification
+                                        : null,
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppColors.primary,
+                                      foregroundColor: AppColors.foreground,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          AppRadius.button,
+                                        ),
+                                        side: const BorderSide(
+                                          color: AppColors.border,
+                                          width: 2,
+                                        ),
+                                      ),
+                                    ),
+                                    child: _isSubmitting
+                                        ? const Basicloaderindicator()
+                                        : Text(
+                                            _status == 'rejected'
+                                                ? 'Submit Again'
+                                                : 'Submit Verification',
+                                          ),
+                                  ),
+                                ),
+                                if (!canSubmit) ...[
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    _status == 'verified'
+                                        ? 'Your identity is already verified.'
+                                        : 'Your submission is pending manual review.',
+                                    style: AppTextStyles.caption,
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

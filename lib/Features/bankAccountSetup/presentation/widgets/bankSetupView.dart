@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/utils/loader/BasicLoaderIndicator.dart';
 import '../../../../core/utils/textStyles/textStyles.dart';
+import '../../../../core/utils/theme/app_theme.dart';
 import '../bloc/bankingBloc.dart';
 import '../bloc/states.dart';
 import 'bankExistView.dart';
@@ -24,57 +25,59 @@ class BanksetupView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header with gradient background
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      AppColors.primary.withOpacity(0.95),
-                      AppColors.foreground.withOpacity(0.85),
+              // Header as brutalist slab
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                child: Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: AppColors.card,
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                    border: Border.all(color: AppColors.border, width: 2),
+                    boxShadow: AppShadows.card,
+                  ),
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          GestureDetector(
+                            onTap: () => Navigator.of(context).pop(),
+                            child: Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: AppColors.background,
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.sm),
+                                border: Border.all(
+                                  color: AppColors.border,
+                                  width: 2,
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.arrow_back,
+                                size: 18,
+                                color: AppColors.foreground,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Text(
+                            "Payment Setup",
+                            style: AppTextStyles.header.copyWith(
+                              fontSize: 22,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        "Secure your earnings with verified banking details for seamless payouts.",
+                        style: AppTextStyles.bodySmall,
+                      ),
                     ],
                   ),
-                  borderRadius: const BorderRadius.only(
-                    bottomLeft: Radius.circular(24),
-                    bottomRight: Radius.circular(24),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Back button with improved styling
-                    Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
-                        shape: BoxShape.circle,
-                      ),
-                      child: IconButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        icon: const Icon(Icons.arrow_back, color: Colors.white),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Text(
-                      "Payment Setup",
-                      style: AppTextStyles.blackBoldTxtLink.copyWith(
-                        color: Colors.white,
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      "Secure your earnings with verified banking details for seamless transactions",
-                      style: AppTextStyles.caption.copyWith(
-                        fontSize: 14,
-                        color: Colors.white.withOpacity(0.9),
-                        height: 1.5,
-                      ),
-                    ),
-                  ],
                 ),
               ),
 
@@ -84,41 +87,43 @@ class BanksetupView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Security badge
+                    // Security badge as brutalist tile
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 12,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: AppColors.primary.withOpacity(0.2),
-                        ),
+                        color: AppColors.secondary,
+                        borderRadius:
+                            BorderRadius.circular(AppRadius.card),
+                        border: Border.all(color: AppColors.border, width: 2),
+                        boxShadow: AppShadows.hardBlack(offset: 3),
                       ),
                       child: Row(
                         children: [
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: AppColors.primary.withOpacity(0.2),
-                              shape: BoxShape.circle,
+                              color: AppColors.card,
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.sm),
+                              border: Border.all(
+                                  color: AppColors.border, width: 2),
                             ),
-                            child: Icon(
+                            child: const Icon(
                               Icons.verified_user_outlined,
-                              color: AppColors.primary,
+                              color: AppColors.foreground,
                               size: 20,
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              "Bank-level security • Encrypted data",
-                              style: AppTextStyles.blackRegularText.copyWith(
-                                fontSize: 14,
-                                color: Colors.grey.shade700,
-                                fontWeight: FontWeight.w500,
+                              "Bank‑level security · Encrypted data",
+                              style: AppTextStyles.caption.copyWith(
+                                color: AppColors.foreground,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),

@@ -64,18 +64,15 @@ class _homePageState extends State<homePage> {
           color: AppColors.card,
           border: Border.all(color: AppColors.border, width: 2),
           borderRadius: BorderRadius.circular(AppRadius.card),
-          boxShadow: AppShadows.hardBlack(offset: 4),
+          boxShadow: AppShadows.card,
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          child: SizedBox(
-            height: 72,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: List.generate(navItems.length, (index) {
-                return _buildNavItem(index);
-              }),
-            ),
+        child: SizedBox(
+          height: 80,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: List.generate(navItems.length, (index) {
+              return _buildNavItem(index);
+            }),
           ),
         ),
       ),
@@ -91,50 +88,35 @@ class _homePageState extends State<homePage> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeInOut,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          color: isSelected
-              ? AppColors.primary.withOpacity(0.15)
-              : AppColors.transparent,
+          borderRadius: BorderRadius.circular(AppRadius.button),
+          color: isSelected ? AppColors.primary : AppColors.transparent,
+          border: isSelected
+              ? Border.all(color: AppColors.border, width: 2)
+              : null,
+          boxShadow: isSelected ? AppShadows.hardBlack(offset: 3) : null,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            AnimatedScale(
-              scale: isSelected ? 1.15 : 1.0,
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOutBack,
-              child: Icon(
-                item.icon,
-                size: 26,
-                color: isSelected ? AppColors.foreground : AppColors.textMuted,
-              ),
+            Icon(
+              item.icon,
+              size: 24,
+              color: isSelected ? AppColors.textOnPrimary : AppColors.textMuted,
             ),
             const SizedBox(height: 4),
-            AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 200),
+            Text(
+              item.label,
               style: TextStyle(
-                fontSize: isSelected ? 11 : 10,
+                fontSize: 11,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? AppColors.foreground : AppColors.textMuted,
-                letterSpacing: 0.3,
+                color:
+                    isSelected ? AppColors.textOnPrimary : AppColors.textMuted,
+                letterSpacing: 0.4,
               ),
-              child: Text(item.label),
             ),
-            if (isSelected)
-              Container(
-                margin: const EdgeInsets.only(top: 3),
-                width: 16,
-                height: 3,
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              )
-            else
-              const SizedBox(height: 6),
           ],
         ),
       ),

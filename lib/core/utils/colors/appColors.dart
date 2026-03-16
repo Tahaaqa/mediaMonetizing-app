@@ -15,7 +15,8 @@ class AppColors {
   static const Color background = Color(0xFFF4F4F0);     // Cream — scaffold background
   static const Color card = Color(0xFFFFFFFF);           // White — cards, modals, inputs
   static const Color muted = Color(0xFFECEAE6);          // Muted background
-  static const Color mutedForeground = Color(0xFF666666); // Secondary/muted text
+  // Slightly darker for stronger contrast on soft brutalist surfaces
+  static const Color mutedForeground = Color(0xFF4A4A4A); // Secondary/muted text
 
   // ─── Accent Colors ──────────────────────────────────────────────────
   static const Color accentBlue = Color(0xFF90A8ED);     // Supporting blue
@@ -31,8 +32,8 @@ class AppColors {
 
   // ─── Text Colors ─────────────────────────────────────────────────────
   static const Color textPrimary = Color(0xFF1A1A1A);    // Main text
-  static const Color textSecondary = Color(0xFF666666);   // Secondary text
-  static const Color textMuted = Color(0xFF888888);       // Muted/caption text
+  static const Color textSecondary = Color(0xFF4A4A4A);   // Secondary text (higher contrast)
+  static const Color textMuted = Color(0xFF7A7A7A);       // Muted/caption text
   static const Color textOnPrimary = Color(0xFF1A1A1A);   // Text on pink buttons
   static const Color textOnDark = Color(0xFFFFFFFF);      // Text on dark buttons
 

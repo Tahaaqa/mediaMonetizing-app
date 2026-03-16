@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/utils/banking/BankingRequirements.dart';
 import '../../../../core/utils/textStyles/textStyles.dart';
+import '../../../../core/utils/theme/app_theme.dart';
 import '../../../widgets/CustomButton.dart';
 import '../../../widgets/CustomTextField.dart';
 import '../bloc/bankingBloc.dart';
@@ -63,15 +64,10 @@ class _SetupBankFormState extends State<SetupBankForm> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.06),
-            blurRadius: 15,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: AppColors.border, width: 2),
+        boxShadow: AppShadows.card,
       ),
       child: Form(
         key: _formKey,
@@ -84,29 +80,26 @@ class _SetupBankFormState extends State<SetupBankForm> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.account_balance,
                     color: AppColors.primary,
-                    size: 24,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    border: Border.all(color: AppColors.border, width: 2),
+                  ),
+                  child: const Icon(
+                    Icons.account_balance,
+                    color: AppColors.foreground,
+                    size: 22,
                   ),
                 ),
                 const SizedBox(width: 12),
                 Text(
                   'Bank Account Setup',
-                  style: AppTextStyles.blackRegularText.copyWith(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.grey.shade800,
-                  ),
+                  style: AppTextStyles.header.copyWith(fontSize: 20),
                 ),
               ],
             ),
 
             const SizedBox(height: 20),
-            Divider(height: 1, color: Colors.grey.withOpacity(.3)),
+            Divider(height: 1, color: AppColors.border, thickness: 1.5),
             const SizedBox(height: 20),
 
             // Form Fields
@@ -118,16 +111,17 @@ class _SetupBankFormState extends State<SetupBankForm> {
                 margin: const EdgeInsets.only(top: 8, bottom: 16),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.orange.withOpacity(0.08),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.orange.withOpacity(0.3)),
+                  color: AppColors.orange.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  border: Border.all(color: AppColors.border, width: 2),
+                  boxShadow: AppShadows.hardBlack(offset: 3),
                 ),
                 child: Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.info_outline,
                       size: 18,
-                      color: Colors.orange.shade700,
+                      color: AppColors.foreground,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -135,7 +129,7 @@ class _SetupBankFormState extends State<SetupBankForm> {
                         'Must be a savings account',
                         style: AppTextStyles.caption.copyWith(
                           fontSize: 13,
-                          color: Colors.orange.shade700,
+                          color: AppColors.foreground,
                         ),
                       ),
                     ),

@@ -59,7 +59,7 @@ class AppShadows {
   static List<BoxShadow> card = [
     const BoxShadow(
       color: AppColors.shadowBlack,
-      offset: Offset(5, 5),
+      offset: Offset(4, 4),
       blurRadius: 0,
     ),
   ];
@@ -68,7 +68,7 @@ class AppShadows {
   static List<BoxShadow> cardHover = [
     const BoxShadow(
       color: AppColors.shadowBlack,
-      offset: Offset(7, 7),
+      offset: Offset(6, 6),
       blurRadius: 0,
     ),
   ];
@@ -76,7 +76,7 @@ class AppShadows {
   /// Subtle shadow — gentle elevation for surfaces
   static List<BoxShadow> subtle = [
     BoxShadow(
-      color: AppColors.foreground.withOpacity(0.08),
+      color: AppColors.foreground.withOpacity(0.06),
       offset: const Offset(0, 2),
       blurRadius: 8,
     ),

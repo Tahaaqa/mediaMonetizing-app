@@ -181,51 +181,11 @@ class _LoginPageViewState extends State<LoginPageView>
           backgroundColor: AppColors.background,
           body: Stack(
             children: [
-              // Background with Lumio cream + pink accent shapes
+              // Content on soft brutalist background
               Positioned.fill(
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  color: AppColors.foreground,
-                ),
+                child: Container(color: AppColors.background),
               ),
 
-              // Decorative circles (Neo-Brutalist style)
-              ...List.generate(3, (index) {
-                return Positioned(
-                  top: -80 + (index * 60),
-                  right: -40 - (index * 70),
-                  child: FadeTransition(
-                    opacity: _fadeAnimation,
-                    child: Container(
-                      width: 180 + (index * 50),
-                      height: 180 + (index * 50),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppColors.primary.withOpacity(0.12 - (index * 0.03)),
-                      ),
-                    ),
-                  ),
-                );
-              }),
-
-              // Decorative yellow accent
-              Positioned(
-                top: -40,
-                left: -60,
-                child: FadeTransition(
-                  opacity: _fadeAnimation,
-                  child: Container(
-                    width: 160,
-                    height: 160,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.secondary.withOpacity(0.15),
-                    ),
-                  ),
-                ),
-              ),
-
-              // Content
               SafeArea(
                 bottom: false,
                 child: Column(
@@ -286,79 +246,67 @@ class _LoginPageViewState extends State<LoginPageView>
   }
 
   Widget _buildHeaderSection() {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        const SizedBox(height: 20),
-
-        // Lumio Logo — Neo-Brutalist
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          decoration: BoxDecoration(
-            color: AppColors.primary,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.border, width: 2),
-            boxShadow: AppShadows.hardBlack(offset: 4),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Play icon (matching webapp logo)
-              Container(
-                width: _isKeyboardVisible ? 28 : 36,
-                height: _isKeyboardVisible ? 28 : 36,
-                decoration: BoxDecoration(
-                  color: AppColors.foreground,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  Icons.play_arrow_rounded,
-                  color: AppColors.primary,
-                  size: _isKeyboardVisible ? 18 : 22,
-                ),
-              ),
-              const SizedBox(width: 12),
-              AnimatedDefaultTextStyle(
-                duration: const Duration(milliseconds: 300),
-                style: GoogleFonts.spaceGrotesk(
-                  fontSize: _isKeyboardVisible ? 24 : 32,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.foreground,
-                  letterSpacing: 0.5,
-                ),
-                child: const Text("Lumio"),
-              ),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 20),
-
-        // Subtitle
-        AnimatedOpacity(
-          duration: const Duration(milliseconds: 300),
-          opacity: _isKeyboardVisible ? 0 : 1,
-          child: AnimatedContainer(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const SizedBox(height: 12),
+          AnimatedContainer(
             duration: const Duration(milliseconds: 300),
-            height: _isKeyboardVisible ? 0 : null,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 40),
-              child: Text(
-                "Turn your media into money",
-                textAlign: TextAlign.center,
-                style: GoogleFonts.inter(
-                  fontSize: 15,
-                  color: AppColors.card.withOpacity(0.9),
-                  fontWeight: FontWeight.w500,
-                  height: 1.4,
-                  letterSpacing: 0.3,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.card,
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              border: Border.all(color: AppColors.border, width: 2),
+              boxShadow: AppShadows.card,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.border, width: 2),
+                    boxShadow: AppShadows.hardBlack(offset: 3),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.asset(
+                      'assets/icon/new_logo.jpg',
+                      width: _isKeyboardVisible ? 28 : 34,
+                      height: _isKeyboardVisible ? 28 : 34,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
                 ),
-              ),
+                const SizedBox(width: 14),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      "Lumio",
+                      style: AppTextStyles.header.copyWith(
+                        fontSize: _isKeyboardVisible ? 24 : 30,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      "Turn your media into money.",
+                      style: AppTextStyles.bodySmall,
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -507,76 +455,6 @@ class _LoginPageViewState extends State<LoginPageView>
             ),
           ),
           const SizedBox(height: 30),
-
-          // Divider with text
-          Row(
-            children: [
-              Expanded(
-                child: Container(
-                  height: 2,
-                  color: AppColors.muted,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  "New to Lumio?",
-                  style: GoogleFonts.inter(
-                    color: AppColors.textSecondary,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              Expanded(
-                child: Container(
-                  height: 2,
-                  color: AppColors.muted,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 25),
-
-          // Sign up hint — Neo-Brutalist card
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.secondary.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: AppColors.border, width: 2),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppColors.secondary,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.border, width: 1.5),
-                  ),
-                  child: const Icon(
-                    Icons.info_outline_rounded,
-                    color: AppColors.foreground,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    "Enter your email and password - we'll create your account automatically",
-                    style: GoogleFonts.inter(
-                      color: AppColors.foreground,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      height: 1.4,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
         ],
       ),
     );
