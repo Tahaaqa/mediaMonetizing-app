@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/utils/CustomSnackBar.dart';
 import '../../../../core/utils/colors/appColors.dart';
+import '../../../../core/utils/theme/app_theme.dart';
 import '../../../../core/utils/loader/BasicLoaderIndicator.dart';
 import '../../../../core/utils/textStyles/textStyles.dart';
 import '../../../../core/utils/validators/regisValidator.dart';
@@ -37,13 +39,6 @@ class _LoginPageViewState extends State<LoginPageView>
   final FocusNode _regConfirmFocus = FocusNode();
 
   int _tabIndex = 0; // 0 = Sign In, 1 = Create Account
-
-  // Professional blue color palette
-  static const Color primaryBlue = Color(0xFF1E40AF); // Deep blue
-  static const Color accentBlue = Color(0xFF3B82F6); // Bright blue
-  static const Color lightBlue = Color(0xFF60A5FA); // Light blue
-  static const Color veryLightBlue = Color(0xFFDEEBFF); // Very light blue
-  static const Color darkBlue = Color(0xFF1E3A8A); // Dark blue
 
   // Animation controllers
   late AnimationController _fadeController;
@@ -88,8 +83,8 @@ class _LoginPageViewState extends State<LoginPageView>
     SystemChrome.setSystemUIOverlayStyle(
       const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        systemNavigationBarColor: Colors.white,
+        statusBarIconBrightness: Brightness.dark,
+        systemNavigationBarColor: AppColors.card,
         systemNavigationBarIconBrightness: Brightness.dark,
       ),
     );
@@ -150,14 +145,11 @@ class _LoginPageViewState extends State<LoginPageView>
       onTap: () => FocusScope.of(context).unfocus(),
       child: BlocListener<loginBloc, LoginState>(
         listenWhen: (previous, current) {
-          // Once OTP flow has started (previous was OtpSentState or an OTP-phase state),
-          // let the OtpVerificationScreen handle everything — don't process here.
           if (previous is OtpSentState ||
               previous is OtpVerifyingState ||
               previous is OtpResentState) {
             return false;
           }
-          // Also ignore OTP-specific states even on first emission
           if (current is OtpVerifyingState || current is OtpResentState) {
             return false;
           }
@@ -186,40 +178,52 @@ class _LoginPageViewState extends State<LoginPageView>
         },
         child: Scaffold(
           resizeToAvoidBottomInset: true,
+          backgroundColor: AppColors.background,
           body: Stack(
             children: [
-              // Animated gradient background
+              // Background with Lumio cream + pink accent shapes
               Positioned.fill(
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [primaryBlue, accentBlue, lightBlue],
-                    ),
-                  ),
+                  color: AppColors.foreground,
                 ),
               ),
 
-              // Animated circles decoration
+              // Decorative circles (Neo-Brutalist style)
               ...List.generate(3, (index) {
                 return Positioned(
-                  top: -100 + (index * 50),
-                  right: -50 - (index * 80),
+                  top: -80 + (index * 60),
+                  right: -40 - (index * 70),
                   child: FadeTransition(
                     opacity: _fadeAnimation,
                     child: Container(
-                      width: 200 + (index * 50),
-                      height: 200 + (index * 50),
+                      width: 180 + (index * 50),
+                      height: 180 + (index * 50),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white.withOpacity(0.05 - (index * 0.01)),
+                        color: AppColors.primary.withOpacity(0.12 - (index * 0.03)),
                       ),
                     ),
                   ),
                 );
               }),
+
+              // Decorative yellow accent
+              Positioned(
+                top: -40,
+                left: -60,
+                child: FadeTransition(
+                  opacity: _fadeAnimation,
+                  child: Container(
+                    width: 160,
+                    height: 160,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.secondary.withOpacity(0.15),
+                    ),
+                  ),
+                ),
+              ),
 
               // Content
               SafeArea(
@@ -244,25 +248,23 @@ class _LoginPageViewState extends State<LoginPageView>
                         child: Container(
                           width: double.infinity,
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: AppColors.card,
                             borderRadius: const BorderRadius.only(
-                              topLeft: Radius.circular(40),
-                              topRight: Radius.circular(40),
+                              topLeft: Radius.circular(28),
+                              topRight: Radius.circular(28),
                             ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: darkBlue.withOpacity(0.2),
-                                blurRadius: 20,
-                                offset: const Offset(0, -5),
-                              ),
-                            ],
+                            border: const Border(
+                              top: BorderSide(color: AppColors.border, width: 2),
+                              left: BorderSide(color: AppColors.border, width: 2),
+                              right: BorderSide(color: AppColors.border, width: 2),
+                            ),
                           ),
                           child: SingleChildScrollView(
                             physics: const BouncingScrollPhysics(),
                             padding: EdgeInsets.only(
-                              left: 30,
-                              right: 30,
-                              top: 40,
+                              left: 28,
+                              right: 28,
+                              top: 36,
                               bottom:
                                   keyboardHeight > 0 ? keyboardHeight + 20 : 40,
                             ),
@@ -289,52 +291,43 @@ class _LoginPageViewState extends State<LoginPageView>
       children: [
         const SizedBox(height: 20),
 
-        // VEXO Logo with modern design
+        // Lumio Logo — Neo-Brutalist
         AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.primary,
             borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: darkBlue.withOpacity(0.3),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
-              ),
-            ],
+            border: Border.all(color: AppColors.border, width: 2),
+            boxShadow: AppShadows.hardBlack(offset: 4),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Modern icon
+              // Play icon (matching webapp logo)
               Container(
                 width: _isKeyboardVisible ? 28 : 36,
                 height: _isKeyboardVisible ? 28 : 36,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [accentBlue, primaryBlue],
-                  ),
+                  color: AppColors.foreground,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
-                  Icons.verified_rounded,
-                  color: Colors.white,
+                  Icons.play_arrow_rounded,
+                  color: AppColors.primary,
                   size: _isKeyboardVisible ? 18 : 22,
                 ),
               ),
               const SizedBox(width: 12),
               AnimatedDefaultTextStyle(
                 duration: const Duration(milliseconds: 300),
-                style: TextStyle(
+                style: GoogleFonts.spaceGrotesk(
                   fontSize: _isKeyboardVisible ? 24 : 32,
-                  fontWeight: FontWeight.w800,
-                  color: primaryBlue,
-                  letterSpacing: 1.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.foreground,
+                  letterSpacing: 0.5,
                 ),
-                child: const Text("VEXO"),
+                child: const Text("Lumio"),
               ),
             ],
           ),
@@ -352,11 +345,11 @@ class _LoginPageViewState extends State<LoginPageView>
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 40),
               child: Text(
-                "Your trusted platform for secure access",
+                "Turn your media into money",
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: GoogleFonts.inter(
                   fontSize: 15,
-                  color: Colors.white.withOpacity(0.95),
+                  color: AppColors.card.withOpacity(0.9),
                   fontWeight: FontWeight.w500,
                   height: 1.4,
                   letterSpacing: 0.3,
@@ -380,19 +373,19 @@ class _LoginPageViewState extends State<LoginPageView>
           const SizedBox(height: 28),
           Text(
             "Welcome Back",
-            style: TextStyle(
+            style: GoogleFonts.spaceGrotesk(
               fontSize: 28,
-              fontWeight: FontWeight.w800,
-              color: darkBlue,
-              letterSpacing: 0.5,
+              fontWeight: FontWeight.w700,
+              color: AppColors.foreground,
+              letterSpacing: -0.25,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             "Sign in to continue your journey",
-            style: TextStyle(
+            style: GoogleFonts.inter(
               fontSize: 15,
-              color: Colors.grey[600],
+              color: AppColors.textSecondary,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -445,8 +438,8 @@ class _LoginPageViewState extends State<LoginPageView>
               ),
               child: Text(
                 "Forgot Password?",
-                style: TextStyle(
-                  color: accentBlue,
+                style: GoogleFonts.inter(
+                  color: AppColors.primary,
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
                 ),
@@ -455,30 +448,21 @@ class _LoginPageViewState extends State<LoginPageView>
           ),
           const SizedBox(height: 30),
 
-          // Login button with gradient
+          // Login button — Neo-Brutalist (dark bg + pink shadow)
           Container(
             width: double.infinity,
             height: 56,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [accentBlue, primaryBlue],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: accentBlue.withOpacity(0.4),
-                  blurRadius: 15,
-                  offset: const Offset(0, 8),
-                ),
-              ],
+              color: AppColors.foreground,
+              borderRadius: BorderRadius.circular(AppRadius.button),
+              border: Border.all(color: AppColors.border, width: 2),
+              boxShadow: AppShadows.hardPink(),
             ),
             child: Material(
               color: Colors.transparent,
               child: InkWell(
                 onTap: _submitForm,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppRadius.button),
                 child: BlocBuilder<loginBloc, LoginState>(
                   builder: (context, state) {
                     if (state is AuthLoading) {
@@ -489,7 +473,7 @@ class _LoginPageViewState extends State<LoginPageView>
                           child: CircularProgressIndicator(
                             strokeWidth: 2.5,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              Colors.white,
+                              AppColors.primary,
                             ),
                           ),
                         ),
@@ -498,20 +482,20 @@ class _LoginPageViewState extends State<LoginPageView>
                     return Center(
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: const [
+                        children: [
                           Text(
                             'Sign In',
-                            style: TextStyle(
-                              fontSize: 17,
+                            style: GoogleFonts.inter(
+                              fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                              letterSpacing: 0.5,
+                              color: AppColors.textOnDark,
+                              letterSpacing: 0.3,
                             ),
                           ),
-                          SizedBox(width: 10),
-                          Icon(
+                          const SizedBox(width: 10),
+                          const Icon(
                             Icons.arrow_forward_rounded,
-                            color: Colors.white,
+                            color: AppColors.textOnDark,
                             size: 22,
                           ),
                         ],
@@ -529,20 +513,16 @@ class _LoginPageViewState extends State<LoginPageView>
             children: [
               Expanded(
                 child: Container(
-                  height: 1,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Colors.grey[200]!, Colors.grey[400]!],
-                    ),
-                  ),
+                  height: 2,
+                  color: AppColors.muted,
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
-                  "New to VEXO?",
-                  style: TextStyle(
-                    color: Colors.grey[600],
+                  "New to Lumio?",
+                  style: GoogleFonts.inter(
+                    color: AppColors.textSecondary,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -550,37 +530,34 @@ class _LoginPageViewState extends State<LoginPageView>
               ),
               Expanded(
                 child: Container(
-                  height: 1,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Colors.grey[400]!, Colors.grey[200]!],
-                    ),
-                  ),
+                  height: 2,
+                  color: AppColors.muted,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 25),
 
-          // Sign up hint with icon
+          // Sign up hint — Neo-Brutalist card
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: veryLightBlue,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: lightBlue.withOpacity(0.3), width: 1),
+              color: AppColors.secondary.withOpacity(0.15),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: AppColors.border, width: 2),
             ),
             child: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.secondary,
                     borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.border, width: 1.5),
                   ),
-                  child: Icon(
+                  child: const Icon(
                     Icons.info_outline_rounded,
-                    color: accentBlue,
+                    color: AppColors.foreground,
                     size: 20,
                   ),
                 ),
@@ -588,8 +565,8 @@ class _LoginPageViewState extends State<LoginPageView>
                 Expanded(
                   child: Text(
                     "Enter your email and password - we'll create your account automatically",
-                    style: TextStyle(
-                      color: darkBlue,
+                    style: GoogleFonts.inter(
+                      color: AppColors.foreground,
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                       height: 1.4,
@@ -608,10 +585,10 @@ class _LoginPageViewState extends State<LoginPageView>
   Widget _buildFieldLabel(String label) {
     return Text(
       label,
-      style: TextStyle(
+      style: GoogleFonts.inter(
         fontSize: 14,
         fontWeight: FontWeight.w600,
-        color: darkBlue,
+        color: AppColors.foreground,
         letterSpacing: 0.3,
       ),
     );
@@ -629,22 +606,15 @@ class _LoginPageViewState extends State<LoginPageView>
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.grey[50],
-        borderRadius: BorderRadius.circular(14),
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(AppRadius.input),
         border: Border.all(
-          color: focusNode.hasFocus ? accentBlue : Colors.grey[300]!,
-          width: focusNode.hasFocus ? 2 : 1,
+          color: focusNode.hasFocus ? AppColors.primary : AppColors.border,
+          width: 2,
         ),
-        boxShadow:
-            focusNode.hasFocus
-                ? [
-                  BoxShadow(
-                    color: accentBlue.withOpacity(0.1),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
-                : null,
+        boxShadow: focusNode.hasFocus
+            ? AppShadows.hardPink(offset: 2)
+            : null,
       ),
       child: TextFormField(
         controller: controller,
@@ -653,21 +623,21 @@ class _LoginPageViewState extends State<LoginPageView>
         obscureText: obsucreText,
         textInputAction: textInputAction,
         onFieldSubmitted: onFieldSubmitted,
-        style: TextStyle(
+        style: GoogleFonts.inter(
           fontSize: 15,
-          color: darkBlue,
+          color: AppColors.foreground,
           fontWeight: FontWeight.w500,
         ),
         decoration: InputDecoration(
           hintText: hintText,
-          hintStyle: TextStyle(
-            color: Colors.grey[400],
+          hintStyle: GoogleFonts.inter(
+            color: AppColors.textMuted,
             fontSize: 15,
             fontWeight: FontWeight.w400,
           ),
           prefixIcon: Icon(
             icon,
-            color: focusNode.hasFocus ? accentBlue : Colors.grey[400],
+            color: focusNode.hasFocus ? AppColors.primary : AppColors.textMuted,
             size: 22,
           ),
           border: InputBorder.none,
@@ -691,17 +661,19 @@ class _LoginPageViewState extends State<LoginPageView>
           const SizedBox(height: 28),
           Text(
             "Create Account",
-            style: TextStyle(
+            style: GoogleFonts.spaceGrotesk(
               fontSize: 28,
-              fontWeight: FontWeight.w800,
-              color: darkBlue,
-              letterSpacing: 0.5,
+              fontWeight: FontWeight.w700,
+              color: AppColors.foreground,
+              letterSpacing: -0.25,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             "Enter your details to get started",
-            style: TextStyle(fontSize: 15, color: Colors.grey[600], fontWeight: FontWeight.w500),
+            style: GoogleFonts.inter(
+              fontSize: 15, color: AppColors.textSecondary, fontWeight: FontWeight.w500,
+            ),
           ),
           const SizedBox(height: 32),
           _buildFieldLabel("Email Address"),
@@ -746,30 +718,21 @@ class _LoginPageViewState extends State<LoginPageView>
             onFieldSubmitted: (_) => _submitRegister(),
           ),
           const SizedBox(height: 32),
-          // Sign Up button
+          // Sign Up button — Neo-Brutalist pink
           Container(
             width: double.infinity,
             height: 56,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [accentBlue, primaryBlue],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: accentBlue.withOpacity(0.4),
-                  blurRadius: 15,
-                  offset: const Offset(0, 8),
-                ),
-              ],
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(AppRadius.buttonPink),
+              border: Border.all(color: AppColors.border, width: 2),
+              boxShadow: AppShadows.hardBlack(),
             ),
             child: Material(
               color: Colors.transparent,
               child: InkWell(
                 onTap: _submitRegister,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppRadius.buttonPink),
                 child: BlocBuilder<loginBloc, LoginState>(
                   builder: (context, state) {
                     if (state is AuthLoading) {
@@ -778,23 +741,23 @@ class _LoginPageViewState extends State<LoginPageView>
                           width: 24, height: 24,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.5,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor: AlwaysStoppedAnimation<Color>(AppColors.foreground),
                           ),
                         ),
                       );
                     }
-                    return const Center(
+                    return Center(
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text('Create Account',
-                              style: TextStyle(
-                                  fontSize: 17,
+                              style: GoogleFonts.inter(
+                                  fontSize: 16,
                                   fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                  letterSpacing: 0.5)),
-                          SizedBox(width: 10),
-                          Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 22),
+                                  color: AppColors.foreground,
+                                  letterSpacing: 0.3)),
+                          const SizedBox(width: 10),
+                          const Icon(Icons.arrow_forward_rounded, color: AppColors.foreground, size: 22),
                         ],
                       ),
                     );
@@ -814,8 +777,9 @@ class _LoginPageViewState extends State<LoginPageView>
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: Colors.grey[100],
+        color: AppColors.muted,
         borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border, width: 2),
       ),
       child: Row(
         children: [
@@ -835,19 +799,17 @@ class _LoginPageViewState extends State<LoginPageView>
           duration: const Duration(milliseconds: 220),
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: isActive ? Colors.white : Colors.transparent,
+            color: isActive ? AppColors.card : AppColors.transparent,
             borderRadius: BorderRadius.circular(11),
-            boxShadow: isActive
-                ? [BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 8, offset: const Offset(0, 2))]
-                : [],
+            border: isActive ? Border.all(color: AppColors.border, width: 1.5) : null,
           ),
           child: Text(
             label,
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: GoogleFonts.inter(
               fontSize: 13,
               fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-              color: isActive ? const Color(0xFF1E40AF) : Colors.grey[500],
+              color: isActive ? AppColors.foreground : AppColors.textMuted,
             ),
           ),
         ),

@@ -1,4 +1,4 @@
-import 'package:Admez/Features/Settings/presentation/bloc/deleteAccCubit/states.dart';
+import 'package:Lumio/Features/Settings/presentation/bloc/deleteAccCubit/states.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/SharedPref/SharedPrefService.dart';
 import '../../../../../core/network/DioSetup.dart';

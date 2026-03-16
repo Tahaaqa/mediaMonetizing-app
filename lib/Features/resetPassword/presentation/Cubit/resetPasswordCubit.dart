@@ -1,4 +1,4 @@
-import 'package:Admez/Features/resetPassword/presentation/Cubit/states.dart';
+import 'package:Lumio/Features/resetPassword/presentation/Cubit/states.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/network/DioSetup.dart';
 

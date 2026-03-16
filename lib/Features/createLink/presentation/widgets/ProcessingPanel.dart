@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../../../../../../../../../core/utils/colors/appColors.dart';
 
 class ProcessingPanel {
   static void show({
@@ -87,7 +88,7 @@ class ProcessingPanel {
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF1E40AF),
+                      color: AppColors.foreground,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -109,7 +110,7 @@ class ProcessingPanel {
                         height: 120,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Color(0xFFDEEFFF),
+                          color: AppColors.muted,
                         ),
                       ),
                       SizedBox(
@@ -118,9 +119,9 @@ class ProcessingPanel {
                         child: CircularProgressIndicator(
                           value: currentProgress,
                           strokeWidth: 6,
-                          backgroundColor: Color(0xFF93C5FD),
+                          backgroundColor: AppColors.muted,
                           valueColor: AlwaysStoppedAnimation<Color>(
-                            Color(0xFF3B82F6),
+                            AppColors.primary,
                           ),
                         ),
                       ),
@@ -129,7 +130,7 @@ class ProcessingPanel {
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF1E40AF),
+                          color: AppColors.foreground,
                         ),
                       ),
                     ],
@@ -139,14 +140,14 @@ class ProcessingPanel {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       decoration: BoxDecoration(
-                        color: Color(0xFF3B82F6).withOpacity(0.1),
+                        color: AppColors.primary.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Text(
                         "Finalizing...",
                         style: TextStyle(
                           fontSize: 14,
-                          color: Color(0xFF1D4ED8),
+                          color: AppColors.primary,
                           fontWeight: FontWeight.w500,
                         ),
                       ),

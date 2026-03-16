@@ -14,6 +14,7 @@ import '../../../../core/utils/colors/appColors.dart';
 import '../../../../core/utils/consts/allowedExtensionForFiles.dart';
 import '../../../../core/utils/loader/BasicLoaderIndicator.dart';
 import '../../../../core/utils/textStyles/textStyles.dart';
+import '../../../../core/utils/theme/app_theme.dart';
 import '../../../../core/utils/validators/priceValidator.dart';
 import '../../../widgets/CustomButton.dart';
 import '../../domain/entity/MediaCreatedEntity.dart';
@@ -261,73 +262,35 @@ class _CreateLinkPageViewState extends State<CreateLinkPageView> {
       builder:
           (context) => Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.card,
+              border: Border.all(color: AppColors.border, width: 2),
               borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(32),
-                topRight: Radius.circular(32),
+                topLeft: Radius.circular(AppRadius.sheet),
+                topRight: Radius.circular(AppRadius.sheet),
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.25),
-                  blurRadius: 20,
-                  offset: const Offset(0, -6),
-                ),
-              ],
             ),
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Improved drag handle
+                // Drag handle
                 Container(
                   width: 48,
                   height: 5,
                   decoration: BoxDecoration(
-                    color: Colors.grey[400],
+                    color: AppColors.foreground,
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
 
                 const SizedBox(height: 24),
 
-                // Title with decorative elements
-                Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    // Decorative circles
-                    Positioned(
-                      left: 0,
-                      child: Container(
-                        width: 12,
-                        height: 12,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF3B82F6).withOpacity(0.2),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      right: 0,
-                      child: Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF3B82F6).withOpacity(0.15),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                    // Title
-                    Text(
-                      'Choose Content Type',
-                      style: AppTextStyles.textFieldTitle.copyWith(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.black87,
-                        letterSpacing: 0.2,
-                      ),
-                    ),
-                  ],
+                // Title
+                Text(
+                  'Choose Content Type',
+                  style: AppTextStyles.headlineMedium.copyWith(
+                    fontSize: 22,
+                  ),
                 ),
 
                 const SizedBox(height: 12),
@@ -338,11 +301,8 @@ class _CreateLinkPageViewState extends State<CreateLinkPageView> {
                   child: Text(
                     'Express yourself with different content types. Select the format that best suits your creative needs.',
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.caption.copyWith(
-                      fontSize: 14,
-                      color: Colors.grey[600],
+                    style: AppTextStyles.bodySmall.copyWith(
                       height: 1.4,
-                      letterSpacing: 0.1,
                     ),
                   ),
                 ),
@@ -375,23 +335,22 @@ class _CreateLinkPageViewState extends State<CreateLinkPageView> {
                 const SizedBox(height: 16),
 
                 // Close button
-                SizedBox(
-                  width: double.infinity,
-                  child: TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    style: TextButton.styleFrom(
-                      foregroundColor: Colors.grey[700],
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                GestureDetector(
+                  onTap: () => Navigator.of(context).pop(),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                      color: AppColors.muted,
+                      border: Border.all(color: AppColors.border, width: 2),
+                      borderRadius: BorderRadius.circular(AppRadius.button),
                     ),
-                    child: Text(
-                      'Close',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.grey[700],
+                    child: Center(
+                      child: Text(
+                        'Close',
+                        style: AppTextStyles.buttonText.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ),
                   ),
@@ -403,149 +362,119 @@ class _CreateLinkPageViewState extends State<CreateLinkPageView> {
   }
 
   Widget _buildMediaButton(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [const Color(0xFF3B82F6), const Color(0xFF1E40AF)],
+    return GestureDetector(
+      onTap: () {
+        Navigator.of(context).pop();
+        openImagePicker(context);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        decoration: BoxDecoration(
+          color: AppColors.primary,
+          border: Border.all(color: AppColors.border, width: 2),
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          boxShadow: AppShadows.hardBlack(offset: 4),
         ),
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF3B82F6).withOpacity(0.4),
-            blurRadius: 12,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {
-            Navigator.of(context).pop();
-            openImagePicker(context);
-          },
-          borderRadius: BorderRadius.circular(18),
-          splashColor: Colors.white.withOpacity(0.2),
-          highlightColor: Colors.white.withOpacity(0.1),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Visual Content',
-                        style: AppTextStyles.blackRegularTitle.copyWith(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                          letterSpacing: 0.3,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Photos & Videos',
-                        style: AppTextStyles.blackRegularTitle.copyWith(
-                          fontSize: 14,
-                          color: Colors.white.withOpacity(0.95),
-                        ),
-                      ),
-                    ],
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Visual Content',
+                    style: AppTextStyles.blackRegularTitle.copyWith(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.foreground,
+                      letterSpacing: 0.3,
+                    ),
                   ),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.18),
-                    shape: BoxShape.circle,
+                  const SizedBox(height: 4),
+                  Text(
+                    'Photos & Videos',
+                    style: AppTextStyles.bodySmall.copyWith(
+                      fontSize: 14,
+                      color: AppColors.foreground.withOpacity(0.7),
+                    ),
                   ),
-                  child: Icon(
-                    Icons.photo_library_rounded,
-                    color: Colors.white,
-                    size: 26,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.card,
+                border: Border.all(color: AppColors.border, width: 2),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
+              child: const Icon(
+                Icons.photo_library_rounded,
+                color: AppColors.foreground,
+                size: 24,
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
   Widget _buildFileButton(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.grey[300]!, width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {
-            Navigator.of(context).pop();
-            _pickFiles();
-          },
-          borderRadius: BorderRadius.circular(18),
-          splashColor: const Color(0xFF3B82F6).withOpacity(0.1),
-          highlightColor: const Color(0xFF3B82F6).withOpacity(0.05),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Documents',
-                        style: AppTextStyles.blackRegularTitle.copyWith(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.grey[800],
-                          letterSpacing: 0.3,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Files & Archives',
-                        style: AppTextStyles.blackRegularTitle.copyWith(
-                          fontSize: 14,
-                          color: Colors.grey[600],
-                        ),
-                      ),
-                    ],
+    return GestureDetector(
+      onTap: () {
+        Navigator.of(context).pop();
+        _pickFiles();
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          border: Border.all(color: AppColors.border, width: 2),
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          boxShadow: AppShadows.hardBlack(offset: 4),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Documents',
+                    style: AppTextStyles.blackRegularTitle.copyWith(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.foreground,
+                      letterSpacing: 0.3,
+                    ),
                   ),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF3B82F6).withOpacity(0.1),
-                    shape: BoxShape.circle,
+                  const SizedBox(height: 4),
+                  Text(
+                    'Files & Archives',
+                    style: AppTextStyles.bodySmall.copyWith(
+                      fontSize: 14,
+                    ),
                   ),
-                  child: Icon(
-                    Icons.folder_open_rounded,
-                    color: const Color(0xFF3B82F6),
-                    size: 26,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withOpacity(0.15),
+                border: Border.all(color: AppColors.border, width: 2),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
+              child: const Icon(
+                Icons.folder_open_rounded,
+                color: AppColors.foreground,
+                size: 24,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -557,63 +486,36 @@ class _CreateLinkPageViewState extends State<CreateLinkPageView> {
     required String text,
     bool isLoading = false,
   }) {
-    final accentBlue = const Color(0xFF3B82F6);
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: isEnabled ? onPressed : null,
-        borderRadius: BorderRadius.circular(25),
-        child: Container(
-          height: 60,
-          width: MediaQuery.sizeOf(context).width - 80,
-          decoration: BoxDecoration(
-            gradient:
-                isEnabled
-                    ? LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [accentBlue, accentBlue.withValues(alpha: 0.8)],
-                    )
-                    : LinearGradient(
-                      colors: [
-                        Colors.grey.withValues(alpha: 0.3),
-                        Colors.grey.withValues(alpha: 0.2),
-                      ],
+    return GestureDetector(
+      onTap: isEnabled ? onPressed : null,
+      child: Container(
+        height: 60,
+        width: MediaQuery.sizeOf(context).width - 80,
+        decoration: BoxDecoration(
+          color: isEnabled ? AppColors.primary : AppColors.muted,
+          border: Border.all(color: AppColors.border, width: 2),
+          borderRadius: BorderRadius.circular(AppRadius.button),
+          boxShadow: isEnabled ? AppShadows.hardBlack(offset: 4) : [],
+        ),
+        child: Center(
+          child:
+              isLoading
+                  ? const SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      color: AppColors.foreground,
+                      strokeWidth: 3,
                     ),
-            borderRadius: BorderRadius.circular(25),
-            boxShadow:
-                isEnabled
-                    ? [
-                      BoxShadow(
-                        color: accentBlue.withValues(alpha: 0.4),
-                        blurRadius: 15,
-                        offset: const Offset(0, 8),
-                      ),
-                    ]
-                    : [],
-          ),
-          child: Center(
-            child:
-                isLoading
-                    ? const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 3,
-                      ),
-                    )
-                    : Text(
-                      text,
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                        color: isEnabled ? Colors.white : Colors.grey.shade600,
-                        letterSpacing: 0.5,
-                      ),
+                  )
+                  : Text(
+                    text,
+                    style: AppTextStyles.buttonPink.copyWith(
+                      fontSize: 17,
+                      color: isEnabled ? AppColors.foreground : AppColors.textMuted,
+                      letterSpacing: 0.5,
                     ),
-          ),
+                  ),
         ),
       ),
     );
@@ -912,21 +814,27 @@ class Messages extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.only(top: 8),
         padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: isError ? AppColors.error.withOpacity(0.08) : AppColors.accentBlue.withOpacity(0.08),
+          border: Border.all(color: isError ? AppColors.error : AppColors.accentBlue, width: 2),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               isError ? Icons.error_outline : Icons.info_outline,
               size: 18,
-              color: isError ? Colors.red : Colors.blue,
+              color: isError ? AppColors.error : AppColors.accentBlue,
             ),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
                 errorMessage!,
                 style: TextStyle(
-                  color: isError ? Colors.red[800] : Colors.blue[800],
+                  color: isError ? AppColors.error : AppColors.accentBlue,
                   fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
                   height: 1.3,
                 ),
               ),
@@ -950,33 +858,38 @@ class PercentMessage extends StatelessWidget {
       padding: const EdgeInsets.only(top: 8.0),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: AppColors.secondary.withOpacity(0.1),
+          border: Border.all(color: AppColors.border, width: 2),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.attach_money_rounded, size: 20, color: Colors.black87),
+            const Icon(Icons.attach_money_rounded, size: 20, color: AppColors.foreground),
             const SizedBox(width: 10),
             Flexible(
               child: RichText(
                 text: TextSpan(
-                  style: TextStyle(
-                    color: Colors.black87,
+                  style: const TextStyle(
+                    color: AppColors.foreground,
                     fontSize: 13.5,
                     height: 1.3,
                   ),
                   children: [
-                    TextSpan(
+                    const TextSpan(
                       text: "You receive: ",
                       style: TextStyle(
                         fontSize: 14,
                         letterSpacing: .3,
-                        color: Colors.black87,
+                        color: AppColors.foreground,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     TextSpan(
                       text: message,
-                      style: TextStyle(
-                        color: Colors.black87,
+                      style: const TextStyle(
+                        color: AppColors.foreground,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.5,
                         fontSize: 16,

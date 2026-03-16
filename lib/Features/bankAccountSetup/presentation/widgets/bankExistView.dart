@@ -4,6 +4,7 @@ import '../../../../core/utils/textStyles/textStyles.dart';
 import '../../../widgets/CustomButton.dart';
 import '../../domain/entity/BankEntity.dart';
 import '../screens/ScreenForUpdate.dart';
+import '../../../../../../../../../core/utils/colors/appColors.dart';
 
 class BankExistView extends StatelessWidget {
   final BankEntity bank;
@@ -36,12 +37,12 @@ class BankExistView extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Color(0xFF3B82F6).withOpacity(0.1),
+                  color: AppColors.primary.withOpacity(0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.account_balance,
-                  color: Color(0xFF3B82F6),
+                  color: AppColors.primary,
                   size: 28,
                 ),
               ),
@@ -92,7 +93,7 @@ class BankExistView extends StatelessWidget {
 
           // Update Button
           Custombutton(
-            color: Color(0xFF3B82F6),
+            color: AppColors.primary,
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
@@ -134,10 +135,10 @@ class BankExistView extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Color(0xFF3B82F6).withOpacity(0.08),
+            color: AppColors.primary.withOpacity(0.08),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, size: 20, color: Color(0xFF3B82F6)),
+          child: Icon(icon, size: 20, color: AppColors.primary),
         ),
         const SizedBox(width: 16),
         Expanded(

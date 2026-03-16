@@ -7,6 +7,7 @@ import '../../../widgets/CustomTextField.dart';
 import '../bloc/bankingBloc.dart';
 import '../bloc/events.dart';
 import '../bloc/states.dart';
+import '../../../../../../../../../core/utils/colors/appColors.dart';
 
 class SetupBankForm extends StatefulWidget {
   final String country;
@@ -83,12 +84,12 @@ class _SetupBankFormState extends State<SetupBankForm> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Color(0xFF3B82F6).withOpacity(0.1),
+                    color: AppColors.primary.withOpacity(0.1),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     Icons.account_balance,
-                    color: Color(0xFF3B82F6),
+                    color: AppColors.primary,
                     size: 24,
                   ),
                 ),
@@ -200,27 +201,27 @@ class _SetupBankFormState extends State<SetupBankForm> {
     switch (fieldType) {
       case 'iban':
         icon = Icons.credit_card;
-        color = Color(0xFF3B82F6);
+        color = AppColors.primary;
         break;
       case 'account_number':
         icon = Icons.numbers;
-        color = Color(0xFF3B82F6);
+        color = AppColors.primary;
         break;
       case 'swift':
         icon = Icons.language;
-        color = Color(0xFF3B82F6);
+        color = AppColors.primary;
         break;
       case 'sort_code':
         icon = Icons.code;
-        color = Color(0xFF3B82F6);
+        color = AppColors.primary;
         break;
       case 'bank_code':
         icon = Icons.business;
-        color = Color(0xFF3B82F6);
+        color = AppColors.primary;
         break;
       default:
         icon = Icons.edit;
-        color = Color(0xFF3B82F6);
+        color = AppColors.primary;
     }
 
     return Icon(icon, size: 18, color: color);
@@ -251,7 +252,7 @@ class _SetupBankFormState extends State<SetupBankForm> {
             height: 52,
             width: double.infinity,
             decoration: BoxDecoration(
-              color: Color(0xFF3B82F6).withOpacity(0.3),
+              color: AppColors.primary.withOpacity(0.3),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Center(child: CircularProgressIndicator()),
@@ -259,7 +260,7 @@ class _SetupBankFormState extends State<SetupBankForm> {
         }
 
         return Custombutton(
-          color: Color(0xFF3B82F6),
+          color: AppColors.primary,
           onPressed: () {
             if (_formKey.currentState!.validate()) {
               // Get account number (prioritize IBAN if available, otherwise use account_number)

@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../../core/utils/colors/appColors.dart';
+import '../../core/utils/theme/app_theme.dart';
 
 class Custombutton extends StatelessWidget {
 
@@ -23,20 +24,19 @@ class Custombutton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width : width ?? double.infinity,
-      height: height ?? double.infinity,
-      child: ElevatedButton(
-          style : ElevatedButton.styleFrom(
-            elevation: 0,
-            backgroundColor: color ?? AppColors.accentBlue,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            )
-          ),
-          onPressed: onPressed ,
-          child: child
-      )
+    return GestureDetector(
+      onTap: onPressed,
+      child: Container(
+        width: width ?? double.infinity,
+        height: height ?? 50,
+        decoration: BoxDecoration(
+          color: color ?? AppColors.primary,
+          border: Border.all(color: AppColors.border, width: 2),
+          borderRadius: BorderRadius.circular(AppRadius.button),
+          boxShadow: AppShadows.hardBlack(offset: 3),
+        ),
+        child: Center(child: child),
+      ),
     );
   }
 }

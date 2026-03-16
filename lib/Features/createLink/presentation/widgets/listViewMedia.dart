@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gallery_media_picker/gallery_media_picker.dart';
 import 'dart:ui';
+import '../../../../../../../../../core/utils/colors/appColors.dart';
 
 class MediaListView extends StatelessWidget {
   final List<PickedAssetModel> mediaList;
@@ -23,7 +24,7 @@ class MediaListView extends StatelessWidget {
     final firstMedia = mediaList.first;
     final screenWidth = MediaQuery.of(context).size.width;
     final isVideo = firstMedia.type == PickedAssetType.video;
-    final iosBlue = const Color(0xFF3B82F6);
+    final iosBlue = AppColors.primary;
 
     // Count media types
     final imageCount =

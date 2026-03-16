@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'dart:ui';
 
+import '../../../../core/utils/colors/appColors.dart';
+import '../../../../core/utils/theme/app_theme.dart';
 import '../../../Funds/presentation/screen/FundsScreen.dart';
 import '../../../LinksPreview/presentation/screen/LinksScreen.dart';
 import '../../../Settings/presentation/screen/settingsScreen.dart';
@@ -31,14 +32,6 @@ class homePage extends StatefulWidget {
 class _homePageState extends State<homePage> {
   int currentIndex = 0;
 
-  final Color selectedColor = const Color(0xFF3B82F6);
-  final Color unselectedColor = const Color.fromARGB(
-    255,
-    119,
-    118,
-    118,
-  ).withValues(alpha: 0.7);
-
   late final List<Widget> _screens;
 
   @override
@@ -63,37 +56,25 @@ class _homePageState extends State<homePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: IndexedStack(index: currentIndex, children: _screens),
       bottomNavigationBar: Container(
         margin: const EdgeInsets.only(left: 16, right: 16, bottom: 24),
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          border: Border.all(color: AppColors.border, width: 2),
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          boxShadow: AppShadows.hardBlack(offset: 4),
+        ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(30),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: Container(
-              height: 75,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.3),
-                  width: 1.5,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.1),
-                    blurRadius: 20,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: List.generate(navItems.length, (index) {
-                  return _buildNavItem(index);
-                }),
-              ),
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          child: SizedBox(
+            height: 72,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: List.generate(navItems.length, (index) {
+                return _buildNavItem(index);
+              }),
             ),
           ),
         ),
@@ -108,15 +89,14 @@ class _homePageState extends State<homePage> {
     return GestureDetector(
       onTap: () => _onItemTapped(index),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
+        duration: const Duration(milliseconds: 200),
         curve: Curves.easeInOut,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color:
-              isSelected
-                  ? selectedColor.withValues(alpha: 0.15)
-                  : Colors.transparent,
+          borderRadius: BorderRadius.circular(14),
+          color: isSelected
+              ? AppColors.primary.withOpacity(0.15)
+              : AppColors.transparent,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -124,12 +104,12 @@ class _homePageState extends State<homePage> {
           children: [
             AnimatedScale(
               scale: isSelected ? 1.15 : 1.0,
-              duration: const Duration(milliseconds: 300),
+              duration: const Duration(milliseconds: 200),
               curve: Curves.easeOutBack,
               child: Icon(
                 item.icon,
-                size: 28,
-                color: isSelected ? selectedColor : unselectedColor,
+                size: 26,
+                color: isSelected ? AppColors.foreground : AppColors.textMuted,
               ),
             ),
             const SizedBox(height: 4),
@@ -137,12 +117,24 @@ class _homePageState extends State<homePage> {
               duration: const Duration(milliseconds: 200),
               style: TextStyle(
                 fontSize: isSelected ? 11 : 10,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                color: isSelected ? selectedColor : unselectedColor,
-                letterSpacing: 0.5,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                color: isSelected ? AppColors.foreground : AppColors.textMuted,
+                letterSpacing: 0.3,
               ),
               child: Text(item.label),
             ),
+            if (isSelected)
+              Container(
+                margin: const EdgeInsets.only(top: 3),
+                width: 16,
+                height: 3,
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              )
+            else
+              const SizedBox(height: 6),
           ],
         ),
       ),

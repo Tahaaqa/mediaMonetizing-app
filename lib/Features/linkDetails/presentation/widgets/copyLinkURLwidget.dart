@@ -76,7 +76,7 @@ class _UrlCopyState extends State<UrlCopy> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Your VEXO Link",
+                        "Your Lumio Link",
                         style: AppTextStyles.textFieldTitle.copyWith(
                           fontSize: 17,
                           fontWeight: FontWeight.w800,
@@ -283,8 +283,8 @@ class _UrlCopyState extends State<UrlCopy> {
     try {
       setState(() => _isSharing = true);
       await Share.share(
-        "This is my VEXO link :) : $url",
-        subject: "Check out my VEXO link",
+        "This is my Lumio link :) : $url",
+        subject: "Check out my Lumio link",
       );
     } finally {
       if (mounted) {

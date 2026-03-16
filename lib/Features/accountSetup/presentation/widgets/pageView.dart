@@ -11,6 +11,7 @@ import '../bloc/states.dart';
 import '../widgets/CustomDropDown.dart';
 import '../widgets/datePickerWidget.dart';
 import 'package:country_picker_pro/country_picker_pro.dart';
+import '../../../../../../../../../core/utils/colors/appColors.dart';
 
 /// Redesigned SetupView with professional blue theme
 /// Replace your existing lib/Features/accountSetup/presentation/widgets/pageView.dart with this
@@ -40,11 +41,11 @@ class _SetupViewState extends State<SetupView> with TickerProviderStateMixin {
   String? selectedYear;
 
   // Professional blue color palette (matching login screen)
-  static const Color primaryBlue = Color(0xFF1E40AF);
-  static const Color accentBlue = Color(0xFF3B82F6);
-  static const Color lightBlue = Color(0xFF60A5FA);
-  static const Color veryLightBlue = Color(0xFFDEEBFF);
-  static const Color darkBlue = Color(0xFF1E3A8A);
+  static const Color primaryBlue = AppColors.foreground;
+  static const Color accentBlue = AppColors.primary;
+  static const Color lightBlue = AppColors.primary;
+  static const Color veryLightBlue = AppColors.muted;
+  static const Color darkBlue = AppColors.foreground;
 
   // Animation controllers
   late AnimationController _fadeController;

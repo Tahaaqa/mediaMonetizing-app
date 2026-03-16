@@ -18,7 +18,7 @@ class VerificationScreen extends StatefulWidget {
 }
 
 class _VerificationScreenState extends State<VerificationScreen> {
-  final Color _primaryColor = const Color(0xFF3B82F6);
+  final Color _primaryColor = AppColors.primary;
   final List<DropdownMenuItem<String>> _documentTypes = const [
     DropdownMenuItem(value: 'passport', child: Text('Passport')),
     DropdownMenuItem(value: 'id', child: Text('National ID card')),
@@ -221,7 +221,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
     final canSubmit = _status != 'verified' && _status != 'pending_verification';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -319,7 +319,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                           items: _documentTypes,
                           decoration: InputDecoration(
                             filled: true,
-                            fillColor: const Color(0xFFF8FAFC),
+                            fillColor: AppColors.background,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(16),
                               borderSide: BorderSide.none,

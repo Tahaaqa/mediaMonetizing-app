@@ -29,7 +29,7 @@ class CustomDatePicker extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color:
-              hasValue ? Color(0xFF4CAF50).withOpacity(0.3) : Colors.grey[300]!,
+              hasValue ? AppColors.success.withOpacity(0.3) : Colors.grey[300]!,
           width: 1.5,
         ),
         boxShadow: [

@@ -15,6 +15,7 @@ import '../../../../core/utils/colors/appColors.dart';
 import '../../../../core/utils/consts/Strings.dart';
 import '../../../../core/utils/loader/BasicLoaderIndicator.dart';
 import '../../../../core/utils/textStyles/textStyles.dart';
+import '../../../../core/utils/theme/app_theme.dart';
 import '../../../../serviceLocator.dart';
 import '../../../bankAccountSetup/presentation/screens/bankSetupScreen.dart';
 import '../../../widgets/CustomButton.dart';
@@ -34,10 +35,10 @@ class SettingPageView extends StatefulWidget {
 }
 
 class _SettingPageViewState extends State<SettingPageView> {
-  final Color _primaryColor = Color(0xFF3B82F6); // Updated to brand green
-  final Color _cardColor = Colors.white;
-  final Color _textColor = Color(0xFF1F2937);
-  final Color _secondaryTextColor = Color(0xFF6B7280);
+  final Color _primaryColor = AppColors.primary; // Updated to brand green
+  final Color _cardColor = AppColors.card;
+  final Color _textColor = AppColors.foreground;
+  final Color _secondaryTextColor = AppColors.textSecondary;
   bool _launchingStripe = false;
 
   Future<void> _launchWithCustomTabs(String url) async {
@@ -118,7 +119,7 @@ class _SettingPageViewState extends State<SettingPageView> {
         }
       },
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         body: SafeArea(
           child: RefreshIndicator(
             color: _primaryColor,
@@ -175,41 +176,21 @@ class _SettingPageViewState extends State<SettingPageView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            // Decorative element
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: _primaryColor.withOpacity(0.3),
-                shape: BoxShape.circle,
-              ),
-            ),
-            SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                "Account Settings",
-                style: AppTextStyles.blueBoldTitle.copyWith(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800,
-                  color: _textColor,
-                  letterSpacing: -0.5,
-                ),
-              ),
-            ),
-          ],
+        Text(
+          "Account Settings",
+          style: AppTextStyles.header.copyWith(
+            fontSize: 28,
+            fontWeight: FontWeight.w800,
+            color: _textColor,
+            letterSpacing: -0.5,
+          ),
         ),
-        const SizedBox(height: 12),
-        Padding(
-          padding: const EdgeInsets.only(left: 20.0),
-          child: Text(
-            "Manage your account preferences and security settings",
-            style: AppTextStyles.caption.copyWith(
-              color: _secondaryTextColor,
-              fontSize: 14,
-              height: 1.4,
-            ),
+        const SizedBox(height: 8),
+        Text(
+          "Manage your account preferences and security settings",
+          style: AppTextStyles.bodySmall.copyWith(
+            fontSize: 14,
+            height: 1.4,
           ),
         ),
       ],
@@ -237,14 +218,9 @@ class _SettingPageViewState extends State<SettingPageView> {
             Container(
               decoration: BoxDecoration(
                 color: _cardColor,
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.06),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                border: Border.all(color: AppColors.border, width: 2),
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                boxShadow: AppShadows.hardBlack(offset: 3),
               ),
               child: state is SettingsSuccess
                   ? _buildStripeAccountCard(state)
@@ -277,14 +253,9 @@ class _SettingPageViewState extends State<SettingPageView> {
             Container(
               decoration: BoxDecoration(
                 color: _cardColor,
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.06),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                border: Border.all(color: AppColors.border, width: 2),
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                boxShadow: AppShadows.hardBlack(offset: 3),
               ),
               child: state is SettingsSuccess
                   ? _buildBankAccountCard(state)
@@ -312,7 +283,8 @@ class _SettingPageViewState extends State<SettingPageView> {
           height: 50,
           decoration: BoxDecoration(
             color: statusColor.withOpacity(0.1),
-            shape: BoxShape.circle,
+            border: Border.all(color: AppColors.border, width: 2),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           child: Icon(
             isSetupRequired ? Icons.pending_actions_rounded : Icons.verified_rounded,
@@ -340,7 +312,8 @@ class _SettingPageViewState extends State<SettingPageView> {
           height: 40,
           decoration: BoxDecoration(
             color: statusColor.withOpacity(0.1),
-            shape: BoxShape.circle,
+            border: Border.all(color: AppColors.border, width: 2),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           child: Icon(
             Icons.arrow_forward_ios_rounded,
@@ -429,14 +402,9 @@ class _SettingPageViewState extends State<SettingPageView> {
         Container(
           decoration: BoxDecoration(
             color: _cardColor,
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.06),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
+            border: Border.all(color: AppColors.border, width: 2),
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            boxShadow: AppShadows.hardBlack(offset: 3),
           ),
           child: Column(
             children: [
@@ -445,7 +413,7 @@ class _SettingPageViewState extends State<SettingPageView> {
                 Icons.lock_outline_rounded,
                 "https://www.duckie.im/privacy-policies",
               ),
-              const Divider(height: 1, indent: 20, endIndent: 20),
+              Divider(height: 2, thickness: 2, color: AppColors.border),
               _buildLegalTile(
                 "Terms of Service",
                 Icons.description_outlined,
@@ -483,14 +451,9 @@ class _SettingPageViewState extends State<SettingPageView> {
             Container(
               decoration: BoxDecoration(
                 color: _cardColor,
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.08),
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
+                border: Border.all(color: AppColors.border, width: 2),
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                boxShadow: AppShadows.hardBlack(offset: 3),
               ),
               child: ListTile(
                 contentPadding:
@@ -500,7 +463,8 @@ class _SettingPageViewState extends State<SettingPageView> {
                   height: 48,
                   decoration: BoxDecoration(
                     color: Colors.purple.withOpacity(0.12),
-                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.border, width: 2),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: const Icon(Icons.verified_user, color: Colors.purple),
                 ),
@@ -524,7 +488,8 @@ class _SettingPageViewState extends State<SettingPageView> {
                   height: 40,
                   decoration: BoxDecoration(
                     color: Colors.purple.withOpacity(0.12),
-                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.border, width: 2),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: const Icon(
                     Icons.arrow_forward_ios_rounded,
@@ -571,7 +536,8 @@ class _SettingPageViewState extends State<SettingPageView> {
             height: 50,
             decoration: BoxDecoration(
               color: statusColor.withOpacity(0.12),
-              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.border, width: 2),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Icon(icon, color: statusColor, size: 24),
           ),
@@ -594,7 +560,8 @@ class _SettingPageViewState extends State<SettingPageView> {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
               color: statusColor.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: statusColor, width: 2),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Text(
               statusLabel,
@@ -658,14 +625,9 @@ class _SettingPageViewState extends State<SettingPageView> {
             Container(
               decoration: BoxDecoration(
                 color: _cardColor,
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.06),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                border: Border.all(color: AppColors.border, width: 2),
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                boxShadow: AppShadows.hardBlack(offset: 3),
               ),
               child: state is SettingsSuccess
                   ? _buildVerificationCard(state)
@@ -714,7 +676,8 @@ class _SettingPageViewState extends State<SettingPageView> {
         height: 50,
         decoration: BoxDecoration(
           color: statusColor.withOpacity(0.1),
-          shape: BoxShape.circle,
+          border: Border.all(color: AppColors.border, width: 2),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         child: Icon(icon, color: statusColor, size: 24),
       ),
@@ -738,7 +701,8 @@ class _SettingPageViewState extends State<SettingPageView> {
         height: 40,
         decoration: BoxDecoration(
           color: statusColor.withOpacity(0.1),
-          shape: BoxShape.circle,
+          border: Border.all(color: AppColors.border, width: 2),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         child: Icon(
           requiresAction ? Icons.arrow_forward_ios_rounded : Icons.check_rounded,
@@ -765,7 +729,8 @@ class _SettingPageViewState extends State<SettingPageView> {
         height: 40,
         decoration: BoxDecoration(
           color: _primaryColor.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: AppColors.border, width: 2),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         child: Icon(icon, color: _primaryColor, size: 20),
       ),
@@ -781,10 +746,11 @@ class _SettingPageViewState extends State<SettingPageView> {
         width: 32,
         height: 32,
         decoration: BoxDecoration(
-          color: Colors.grey[100],
-          shape: BoxShape.circle,
+          color: AppColors.muted,
+          border: Border.all(color: AppColors.border, width: 2),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
-        child: Icon(Icons.arrow_forward_ios_rounded, color: Colors.grey[500], size: 14),
+        child: Icon(Icons.arrow_forward_ios_rounded, color: AppColors.textMuted, size: 14),
       ),
       onTap: () => _launchWithCustomTabs(url),
     );
@@ -809,14 +775,9 @@ class _SettingPageViewState extends State<SettingPageView> {
         Container(
           decoration: BoxDecoration(
             color: _cardColor,
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.06),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
+            border: Border.all(color: AppColors.border, width: 2),
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            boxShadow: AppShadows.hardBlack(offset: 3),
           ),
           child: ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -825,7 +786,8 @@ class _SettingPageViewState extends State<SettingPageView> {
               height: 40,
               decoration: BoxDecoration(
                 color: _primaryColor.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.border, width: 2),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: Icon(Icons.support_agent_outlined, color: _primaryColor, size: 20),
             ),
@@ -839,8 +801,7 @@ class _SettingPageViewState extends State<SettingPageView> {
             ),
             subtitle: Text(
               "Get help with your account",
-              style: AppTextStyles.blackRegularText.copyWith(
-                color: _secondaryTextColor,
+              style: AppTextStyles.bodySmall.copyWith(
                 fontSize: 14,
               ),
             ),
@@ -848,16 +809,17 @@ class _SettingPageViewState extends State<SettingPageView> {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color: Colors.grey[100],
-                shape: BoxShape.circle,
+                color: AppColors.muted,
+                border: Border.all(color: AppColors.border, width: 2),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
-              child: Icon(Icons.arrow_forward_ios_rounded, color: Colors.grey[500], size: 14),
+              child: Icon(Icons.arrow_forward_ios_rounded, color: AppColors.textMuted, size: 14),
             ),
             onTap: () async {
               await EasyLauncher.email(
                 email: Const_Strings.duckieEmail,
-                subject: "ADMEZ Support Request",
-                body: "Hello ADMEZ Team,\n\nI need assistance with:",
+                subject: "Lumio Support Request",
+                body: "Hello Lumio Team,\n\nI need assistance with:",
               );
             },
           ),
@@ -874,14 +836,9 @@ class _SettingPageViewState extends State<SettingPageView> {
           width: double.infinity,
           decoration: BoxDecoration(
             color: _cardColor,
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.06),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
+            border: Border.all(color: AppColors.border, width: 2),
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            boxShadow: AppShadows.hardBlack(offset: 3),
           ),
           child: ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -889,10 +846,11 @@ class _SettingPageViewState extends State<SettingPageView> {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: Colors.grey.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(10),
+                color: AppColors.muted,
+                border: Border.all(color: AppColors.border, width: 2),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
-              child: Icon(Icons.logout_rounded, color: Colors.grey[700], size: 20),
+              child: Icon(Icons.logout_rounded, color: AppColors.foreground, size: 20),
             ),
             title: Text(
               "Sign Out",
@@ -912,12 +870,13 @@ class _SettingPageViewState extends State<SettingPageView> {
           width: double.infinity,
           decoration: BoxDecoration(
             color: _cardColor,
-            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.error, width: 2),
+            borderRadius: BorderRadius.circular(AppRadius.card),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.06),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
+                color: AppColors.error.withOpacity(0.15),
+                blurRadius: 0,
+                offset: const Offset(3, 3),
               ),
             ],
           ),
@@ -928,7 +887,8 @@ class _SettingPageViewState extends State<SettingPageView> {
               height: 40,
               decoration: BoxDecoration(
                 color: Colors.red.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.error, width: 2),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: Icon(Icons.delete_outline_rounded, color: Colors.red, size: 20),
             ),
@@ -952,7 +912,8 @@ class _SettingPageViewState extends State<SettingPageView> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: _cardColor,
-        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border, width: 2),
+        borderRadius: BorderRadius.circular(AppRadius.card),
       ),
       child: SkeletonAvatar(
         style: SkeletonAvatarStyle(

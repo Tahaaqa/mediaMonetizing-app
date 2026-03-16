@@ -144,7 +144,7 @@ class DataContainer extends StatelessWidget {
                     icon: Icons.shopping_cart_outlined,
                     label: "Sales",
                     value: _formatNumber(sales),
-                    color: Color(0xFF60A5FA),
+                    color: AppColors.primary,
                     isCompact: isCompact,
                   ),
                 ),

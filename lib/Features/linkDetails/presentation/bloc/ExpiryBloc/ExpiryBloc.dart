@@ -1,4 +1,4 @@
-import 'package:Admez/Features/linkDetails/presentation/bloc/ExpiryBloc/states.dart';
+import 'package:Lumio/Features/linkDetails/presentation/bloc/ExpiryBloc/states.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../domain/useCase/expireLinkUseCase.dart';
 import 'events.dart';

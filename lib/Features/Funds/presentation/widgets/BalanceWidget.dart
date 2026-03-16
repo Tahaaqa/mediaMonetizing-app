@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/utils/colors/appColors.dart';
 import '../../../../core/utils/currency/Cur_Decimals.dart';
 import '../../../../core/utils/textStyles/textStyles.dart';
+import '../../../../core/utils/theme/app_theme.dart';
 
 class BalanceWidget extends StatefulWidget {
   final int current;
@@ -60,20 +61,10 @@ class _BalanceWidgetState extends State<BalanceWidget> {
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(32),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-          BoxShadow(
-            color: AppColors.primary.withOpacity(0.15),
-            blurRadius: 20,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: AppColors.card,
+        border: Border.all(color: AppColors.border, width: 2),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,19 +88,16 @@ class _BalanceWidgetState extends State<BalanceWidget> {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF3B82F6).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: const Color(0xFF3B82F6).withValues(alpha: 0.2),
-                    width: 1,
-                  ),
+                  color: AppColors.primary.withValues(alpha: 0.12),
+                  border: Border.all(color: AppColors.border, width: 2),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Text(
                   currencySymbol,
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF3B82F6),
+                    color: AppColors.primary,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -125,10 +113,9 @@ class _BalanceWidgetState extends State<BalanceWidget> {
               children: [
                 Text(
                   "Available",
-                  style: TextStyle(
+                  style: AppTextStyles.bodySmall.copyWith(
                     fontSize: 13,
-                    color: Colors.grey.shade600,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -141,10 +128,10 @@ class _BalanceWidgetState extends State<BalanceWidget> {
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
                         currencySymbol,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.w400,
-                          color: Colors.grey.shade700,
+                          color: AppColors.textSecondary,
                           height: 1.0,
                         ),
                       ),
@@ -172,16 +159,8 @@ class _BalanceWidgetState extends State<BalanceWidget> {
 
           // Divider with gradient
           Container(
-            height: 1,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Colors.transparent,
-                  Colors.grey.shade300,
-                  Colors.transparent,
-                ],
-              ),
-            ),
+            height: 2,
+            color: AppColors.border,
           ),
 
           const SizedBox(height: 20),
@@ -200,18 +179,16 @@ class _BalanceWidgetState extends State<BalanceWidget> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
+                const Icon(
                   Icons.shield_outlined,
-                  color: Colors.grey.shade500,
+                  color: AppColors.textMuted,
                   size: 14,
                 ),
                 const SizedBox(width: 6),
                 Text(
                   "Protected & Encrypted",
-                  style: TextStyle(
+                  style: AppTextStyles.labelSmall.copyWith(
                     fontSize: 11,
-                    color: Colors.grey.shade500,
-                    fontWeight: FontWeight.w500,
                     letterSpacing: 0.3,
                   ),
                 ),
@@ -230,7 +207,8 @@ class _BalanceWidgetState extends State<BalanceWidget> {
         Container(
           height: 4,
           decoration: BoxDecoration(
-            color: Colors.grey.shade200,
+            color: AppColors.muted,
+            border: Border.all(color: AppColors.border, width: 1),
             borderRadius: BorderRadius.circular(2),
           ),
           child: Stack(
@@ -240,7 +218,7 @@ class _BalanceWidgetState extends State<BalanceWidget> {
                 child: Container(
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF3B82F6), Color(0xFF5856D6)],
+                      colors: [AppColors.primary, AppColors.primary],
                     ),
                     borderRadius: BorderRadius.circular(2),
                   ),
@@ -255,12 +233,9 @@ class _BalanceWidgetState extends State<BalanceWidget> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.orange.shade50.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: Colors.orange.shade200.withValues(alpha: 0.5),
-              width: 1,
-            ),
+            color: AppColors.warning.withValues(alpha: 0.08),
+            border: Border.all(color: AppColors.warning, width: 2),
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
           child: Row(
             children: [
@@ -283,20 +258,16 @@ class _BalanceWidgetState extends State<BalanceWidget> {
                   children: [
                     Text(
                       "Pending clearance",
-                      style: TextStyle(
+                      style: AppTextStyles.labelSmall.copyWith(
                         fontSize: 11,
-                        color: Colors.grey.shade600,
-                        fontWeight: FontWeight.w500,
                         letterSpacing: 0.3,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       "$currencySymbol${(widget.pending / 100).toStringAsFixed(2)}",
-                      style: TextStyle(
+                      style: AppTextStyles.header.copyWith(
                         fontSize: 17,
-                        color: Colors.grey.shade900,
-                        fontWeight: FontWeight.w700,
                         letterSpacing: -0.5,
                       ),
                     ),
@@ -314,12 +285,9 @@ class _BalanceWidgetState extends State<BalanceWidget> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.accentBlue.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: AppColors.accentBlue.withValues(alpha: 0.3),
-          width: 1,
-        ),
+        color: AppColors.accentBlue.withValues(alpha: 0.08),
+        border: Border.all(color: AppColors.border, width: 2),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(
         children: [
@@ -327,11 +295,12 @@ class _BalanceWidgetState extends State<BalanceWidget> {
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: AppColors.accentBlue.withValues(alpha: 0.2),
-              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.border, width: 2),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
-            child: Icon(
+            child: const Icon(
               Icons.check_circle_rounded,
-              color: AppColors.accentBlue,
+              color: AppColors.foreground,
               size: 16,
             ),
           ),
@@ -339,10 +308,8 @@ class _BalanceWidgetState extends State<BalanceWidget> {
           Expanded(
             child: Text(
               "All funds available for withdrawal",
-              style: TextStyle(
+              style: AppTextStyles.labelMedium.copyWith(
                 fontSize: 12,
-                color: AppColors.darkBlue,
-                fontWeight: FontWeight.w600,
                 letterSpacing: 0.2,
               ),
             ),

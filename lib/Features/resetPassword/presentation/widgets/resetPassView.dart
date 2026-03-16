@@ -93,7 +93,7 @@ class _ResetPageViewState extends State<ResetPageView> {
                             style: TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF1E3A8A),
+                              color: AppColors.foreground,
                               letterSpacing: 0.5,
                             ),
                             textAlign: TextAlign.center,

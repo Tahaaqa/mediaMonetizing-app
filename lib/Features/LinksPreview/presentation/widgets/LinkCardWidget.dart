@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/utils/colors/appColors.dart';
 import '../../../../core/utils/consts/Strings.dart';
 import '../../../../core/utils/textStyles/textStyles.dart';
+import '../../../../core/utils/theme/app_theme.dart';
 import '../../../linkDetails/presentation/screen/LinkDetailScreen.dart';
 import '../../domain/entity/LinkEntity.dart';
 
@@ -48,15 +49,10 @@ class Linkcardwidget extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          color: AppColors.card,
+          border: Border.all(color: AppColors.border, width: 2),
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          boxShadow: AppShadows.hardBlack(offset: 3),
         ),
         child: Stack(
           children: [
@@ -75,7 +71,8 @@ class Linkcardwidget extends StatelessWidget {
                         height: 36,
                         decoration: BoxDecoration(
                           color: isMedia ? AppColors.accentBlue.withOpacity(0.1) : AppColors.primary.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.border, width: 2),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
                         child: Icon(
                           isMedia ? Icons.perm_media_outlined : Icons.folder_outlined,
@@ -100,9 +97,8 @@ class Linkcardwidget extends StatelessWidget {
                             const SizedBox(height: 2),
                             Text(
                               _formatDate(context, link.createdAt),
-                              style: TextStyle(
+                              style: AppTextStyles.labelSmall.copyWith(
                                 fontSize: 11,
-                                color: Colors.grey.shade500,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -114,7 +110,8 @@ class Linkcardwidget extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
                             color: AppColors.error.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: AppColors.error, width: 2),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
                           child: Text(
                             "Expired",
@@ -138,17 +135,11 @@ class Linkcardwidget extends StatelessWidget {
                         width: 60,
                         height: 60,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.withOpacity(0.06),
-                              blurRadius: 10,
-                              offset: const Offset(-1, 1),
-                            ),
-                          ],
+                          border: Border.all(color: AppColors.border, width: 2),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(AppRadius.sm - 2),
                           child: isMedia
                               ? CachedNetworkImage(
                             imageUrl: link.image.startsWith('http')
@@ -197,8 +188,9 @@ class Linkcardwidget extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
                           decoration: BoxDecoration(
-                            color: Colors.grey.shade50,
-                            borderRadius: BorderRadius.circular(8),
+                            color: AppColors.muted,
+                            border: Border.all(color: AppColors.border, width: 2),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -206,19 +198,19 @@ class Linkcardwidget extends StatelessWidget {
                               _buildStatItem(
                                 icon: Icons.visibility_outlined,
                                 value: _formatNumber(link.views),
-                                color: AppColors.textPrimary,
+                                color: AppColors.foreground,
                               ),
-                              Container(width: 1, height: 24, color: Colors.grey.shade200),
+                              Container(width: 2, height: 24, color: AppColors.border),
                               _buildStatItem(
                                 icon: Icons.shopping_bag_outlined,
                                 value: _formatNumber(link.sales),
-                                color: AppColors.textPrimary,
+                                color: AppColors.foreground,
                               ),
-                              Container(width: 1, height: 24, color: Colors.grey.shade200),
+                              Container(width: 2, height: 24, color: AppColors.border),
                               _buildStatItem(
                                 icon: Icons.layers_outlined,
                                 value: _formatNumber(link.numberOfMedia),
-                                color: AppColors.textPrimary,
+                                color: AppColors.foreground,
                               ),
                             ],
                           ),
@@ -286,10 +278,9 @@ class Linkcardwidget extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           value == "0" ? "---" : value,
-          style: AppTextStyles.AvailableBalance.copyWith(
+          style: AppTextStyles.header.copyWith(
             fontSize: 12,
             fontWeight: FontWeight.bold,
-            color: Colors.grey.shade800,
           ),
         ),
       ],

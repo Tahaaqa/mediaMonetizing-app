@@ -1,4 +1,4 @@
-import 'package:Admez/Features/accountSetup/presentation/bloc/states.dart';
+import 'package:Lumio/Features/accountSetup/presentation/bloc/states.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/FCM/NotificationsInit.dart';
 import '../../domain/UseCases/SetupSubmitUseCase.dart';

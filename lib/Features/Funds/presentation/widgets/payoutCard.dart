@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/utils/colors/appColors.dart';
 import '../../../../core/utils/currency/Cur_Decimals.dart';
 import '../../../../core/utils/textStyles/textStyles.dart';
+import '../../../../core/utils/theme/app_theme.dart';
 import '../../domain/Entity/payoutEntity.dart';
 
 class PayoutCard extends StatefulWidget {
@@ -97,31 +98,31 @@ class _PayoutCardState extends State<PayoutCard> with SingleTickerProviderStateM
     switch (lowerStatus) {
       case 'paid':
         return {
-          'color': Color(0xFF10B981), // Emerald green
+          'color': AppColors.success, // Emerald green
           'icon': Icons.verified_rounded,
           'text': 'Success',
-          'bgColor': Color(0xFF10B981).withOpacity(0.1),
+          'bgColor': AppColors.success.withOpacity(0.1),
         };
       case 'failed':
         return {
-          'color': Color(0xFFEF4444), // Red
+          'color': AppColors.error, // Red
           'icon': Icons.cancel_rounded,
           'text': 'Declined',
-          'bgColor': Color(0xFFEF4444).withOpacity(0.1),
+          'bgColor': AppColors.error.withOpacity(0.1),
         };
       case 'pending':
         return {
-          'color': Color(0xFFF59E0B), // Amber
+          'color': AppColors.warning, // Amber
           'icon': Icons.pending_actions_rounded,
           'text': 'Processing',
-          'bgColor': Color(0xFFF59E0B).withOpacity(0.1),
+          'bgColor': AppColors.warning.withOpacity(0.1),
         };
       case 'in transit':
         return {
-          'color': Color(0xFF3B82F6), // Blue
+          'color': AppColors.primary, // Blue
           'icon': Icons.rocket_launch_rounded,
           'text': 'On the Way',
-          'bgColor': Color(0xFF3B82F6).withOpacity(0.1),
+          'bgColor': AppColors.primary.withOpacity(0.1),
         };
       default:
         return {
@@ -146,22 +147,17 @@ class _PayoutCardState extends State<PayoutCard> with SingleTickerProviderStateM
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: AppColors.card,
+        border: Border.all(color: AppColors.border, width: 2),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        boxShadow: AppShadows.hardBlack(offset: 3),
       ),
       child: Column(
         children: [
           Material(
             color: Colors.transparent,
             child: InkWell(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppRadius.card),
               onTap: _toggleExpand,
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -177,10 +173,9 @@ class _PayoutCardState extends State<PayoutCard> with SingleTickerProviderStateM
                             children: [
                               Text(
                                 'Bank Transfer',
-                                style: AppTextStyles.caption.copyWith(
+                                style: AppTextStyles.labelSmall.copyWith(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
-                                  color: Colors.grey.shade500,
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -199,9 +194,8 @@ class _PayoutCardState extends State<PayoutCard> with SingleTickerProviderStateM
                                   const SizedBox(width: 4),
                                   Text(
                                     currencySymbol.toUpperCase(),
-                                    style: TextStyle(
+                                    style: AppTextStyles.bodySmall.copyWith(
                                       fontSize: 14,
-                                      color: Colors.grey.shade600,
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
@@ -219,7 +213,8 @@ class _PayoutCardState extends State<PayoutCard> with SingleTickerProviderStateM
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                               decoration: BoxDecoration(
                                 color: statusStyle['bgColor'],
-                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: statusStyle['color'], width: 2),
+                                borderRadius: BorderRadius.circular(AppRadius.sm),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -244,9 +239,8 @@ class _PayoutCardState extends State<PayoutCard> with SingleTickerProviderStateM
                             const SizedBox(height: 6),
                             Text(
                               formattedDate,
-                              style: TextStyle(
+                              style: AppTextStyles.labelSmall.copyWith(
                                 fontSize: 12,
-                                color: Colors.grey.shade500,
                               ),
                             ),
                           ],
@@ -262,7 +256,7 @@ class _PayoutCardState extends State<PayoutCard> with SingleTickerProviderStateM
                           _isExpanded
                               ? Icons.keyboard_arrow_up_rounded
                               : Icons.keyboard_arrow_down_rounded,
-                          color: Colors.grey.shade400,
+                          color: AppColors.textMuted,
                           size: 20,
                         ),
                       ),
@@ -279,15 +273,16 @@ class _PayoutCardState extends State<PayoutCard> with SingleTickerProviderStateM
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade50,
-                  borderRadius: BorderRadius.circular(12),
+                  color: AppColors.muted,
+                  border: Border.all(color: AppColors.border, width: 2),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Row(
                   children: [
                     Icon(
                       Icons.schedule_rounded,
                       size: 16,
-                      color: Colors.grey.shade600,
+                      color: AppColors.foreground,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -296,18 +291,15 @@ class _PayoutCardState extends State<PayoutCard> with SingleTickerProviderStateM
                         children: [
                           Text(
                             'Expected Arrival',
-                            style: TextStyle(
+                            style: AppTextStyles.labelSmall.copyWith(
                               fontSize: 12,
-                              color: Colors.grey.shade600,
-                              fontWeight: FontWeight.w500,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             arrivalText,
-                            style: TextStyle(
+                            style: AppTextStyles.labelMedium.copyWith(
                               fontSize: 14,
-                              color: Colors.grey.shade800,
                               fontWeight: FontWeight.w600,
                             ),
                           ),

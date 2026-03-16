@@ -1,4 +1,4 @@
-import 'package:Admez/Features/Settings/presentation/bloc/SettingsBloc/state.dart';
+import 'package:Lumio/Features/Settings/presentation/bloc/SettingsBloc/state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../domain/useCase/settingsUseCase.dart';

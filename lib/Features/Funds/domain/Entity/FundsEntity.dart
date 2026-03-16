@@ -1,4 +1,4 @@
-import 'package:Admez/Features/Funds/domain/Entity/payoutEntity.dart';
+import 'package:Lumio/Features/Funds/domain/Entity/payoutEntity.dart';
 
 
 

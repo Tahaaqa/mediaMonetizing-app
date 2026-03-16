@@ -10,6 +10,7 @@ import '../bloc/LinksEvents.dart';
 import '../bloc/LinksStates.dart';
 import 'LinkCardWidget.dart';
 import 'loaderLinks.dart';
+import '../../../../core/utils/theme/app_theme.dart';
 
 class LinksPrevView extends StatefulWidget {
   const LinksPrevView({super.key});
@@ -37,11 +38,11 @@ class _LinksPrevViewState extends State<LinksPrevView> {
           valueListenable: _refreshNotifier,
           builder: (context, _, __) {
             return Scaffold(
-              backgroundColor: Colors.grey.shade50,
+              backgroundColor: AppColors.background,
               body: SafeArea(
                 child: RefreshIndicator(
-                  color: AppColors.mainBlue,
-                  backgroundColor: Colors.white,
+                  color: AppColors.primary,
+                  backgroundColor: AppColors.card,
                   onRefresh: () async {
                     context.read<LinksBloc>().add(LinkLoadEvent());
                   },
@@ -95,7 +96,7 @@ class _LinksPrevViewState extends State<LinksPrevView> {
                     style: AppTextStyles.header.copyWith(
                       fontSize: isSmallScreen ? 28 : 32,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.darkBlue,
+                      color: AppColors.foreground,
                       letterSpacing: -0.5,
                     ),
                   ),
@@ -105,9 +106,8 @@ class _LinksPrevViewState extends State<LinksPrevView> {
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
                       "${state.links.length} active content link${state.links.length != 1 ? 's' : ''}",
-                      style: AppTextStyles.bodyText1.copyWith(
+                      style: AppTextStyles.bodySmall.copyWith(
                         fontSize: 14,
-                        color: Colors.grey.shade600,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -121,11 +121,12 @@ class _LinksPrevViewState extends State<LinksPrevView> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: AppColors.accentBlue.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.border, width: 2),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
-              child: Icon(
+              child: const Icon(
                 Icons.link_rounded,
-                color: AppColors.accentBlue,
+                color: AppColors.foreground,
                 size: 24,
               ),
             ),
@@ -150,9 +151,8 @@ class _LinksPrevViewState extends State<LinksPrevView> {
 
           Text(
             "All your created links are displayed here",
-            style: AppTextStyles.greyRegularTxtLink.copyWith(
+            style: AppTextStyles.bodySmall.copyWith(
               fontSize: 13,
-              color: Colors.grey.shade400,
               fontWeight: FontWeight.w400,
             ),
             textAlign: TextAlign.center,
@@ -173,20 +173,19 @@ class _LinksPrevViewState extends State<LinksPrevView> {
             width: 130,
             height: 130,
             decoration: BoxDecoration(
-              color: AppColors.mainBlue.withOpacity(0.12),
-              shape: BoxShape.circle,
+              color: AppColors.primary.withOpacity(0.12),
+              border: Border.all(color: AppColors.border, width: 2),
+              borderRadius: BorderRadius.circular(AppRadius.card),
             ),
             child: Icon(Icons.link_off_rounded,
-                size: 55, color: AppColors.mainBlue.withOpacity(0.5)),
+                size: 55, color: AppColors.foreground.withOpacity(0.5)),
           ),
           const SizedBox(height: 20),
 
           Text(
             "No links created yet",
-            style: TextStyle(
+            style: AppTextStyles.headlineMedium.copyWith(
               fontSize: 18,
-              color: Colors.grey.shade700,
-              fontWeight: FontWeight.w600,
             ),
           ),
 
@@ -194,10 +193,7 @@ class _LinksPrevViewState extends State<LinksPrevView> {
 
           Text(
             "Create your first link to get started",
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey.shade500,
-            ),
+            style: AppTextStyles.bodySmall,
           ),
         ],
       ),

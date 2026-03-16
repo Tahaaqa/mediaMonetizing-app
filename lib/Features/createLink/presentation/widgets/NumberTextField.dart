@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_multi_formatter/formatters/currency_input_formatter.dart';
+import '../../../../core/utils/colors/appColors.dart';
+import '../../../../core/utils/theme/app_theme.dart';
 import '../../../../core/utils/textStyles/textStyles.dart';
 
 class NumberTextField extends StatelessWidget {
@@ -10,16 +12,14 @@ class NumberTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isSmallScreen = screenWidth < 400;
-
     return Container(
       clipBehavior: Clip.none,
-      constraints: BoxConstraints(maxWidth: 160, minWidth: 80),
+      constraints: const BoxConstraints(maxWidth: 160, minWidth: 80),
       height: 50,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        color: Colors.grey.withOpacity(.1),
+        color: AppColors.card,
+        border: Border.all(color: AppColors.border, width: 2),
+        borderRadius: BorderRadius.circular(AppRadius.input),
       ),
       child: Center(
         child: TextFormField(
@@ -29,7 +29,7 @@ class NumberTextField extends StatelessWidget {
             hintText: '\$5.00',
             hintStyle: AppTextStyles.blackBoldTxtLink.copyWith(
               fontSize: 18,
-              color: Colors.grey[700],
+              color: AppColors.textMuted,
               fontWeight: FontWeight.w800,
             ),
             border: InputBorder.none,
@@ -42,7 +42,7 @@ class NumberTextField extends StatelessWidget {
             filled: false,
             errorStyle: const TextStyle(
               fontSize: 12,
-              height: 0.5, // Reduce error text height
+              height: 0.5,
             ),
           ),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),

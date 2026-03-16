@@ -1,4 +1,4 @@
-import 'package:Admez/Features/Funds/data/models/payoutsModel.dart';
+import 'package:Lumio/Features/Funds/data/models/payoutsModel.dart';
 import '../../domain/Entity/FundsEntity.dart';
 
 class FundsModel extends FundsEntity {

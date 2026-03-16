@@ -1,4 +1,4 @@
-import 'package:Admez/Features/bankAccountSetup/presentation/bloc/states.dart';
+import 'package:Lumio/Features/bankAccountSetup/presentation/bloc/states.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/useCases/bankDetailsUseCase.dart';
 import '../../domain/useCases/postBankDetailsUseCase.dart';

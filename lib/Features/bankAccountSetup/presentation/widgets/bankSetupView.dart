@@ -1,4 +1,4 @@
-import 'package:Admez/Features/bankAccountSetup/presentation/widgets/setupBankForm.dart';
+import 'package:Lumio/Features/bankAccountSetup/presentation/widgets/setupBankForm.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/utils/loader/BasicLoaderIndicator.dart';
@@ -6,6 +6,7 @@ import '../../../../core/utils/textStyles/textStyles.dart';
 import '../bloc/bankingBloc.dart';
 import '../bloc/states.dart';
 import 'bankExistView.dart';
+import '../../../../../../../../../core/utils/colors/appColors.dart';
 
 class BanksetupView extends StatelessWidget {
   final String country;
@@ -14,7 +15,7 @@ class BanksetupView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFF9FAFB),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         minimum: EdgeInsets.zero,
         top: false,
@@ -32,8 +33,8 @@ class BanksetupView extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Color(0xFF3B82F6).withOpacity(0.95),
-                      Color(0xFF1E40AF).withOpacity(0.85),
+                      AppColors.primary.withOpacity(0.95),
+                      AppColors.foreground.withOpacity(0.85),
                     ],
                   ),
                   borderRadius: const BorderRadius.only(
@@ -90,10 +91,10 @@ class BanksetupView extends StatelessWidget {
                         vertical: 12,
                       ),
                       decoration: BoxDecoration(
-                        color: Color(0xFF3B82F6).withOpacity(0.1),
+                        color: AppColors.primary.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: Color(0xFF3B82F6).withOpacity(0.2),
+                          color: AppColors.primary.withOpacity(0.2),
                         ),
                       ),
                       child: Row(
@@ -101,12 +102,12 @@ class BanksetupView extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: Color(0xFF3B82F6).withOpacity(0.2),
+                              color: AppColors.primary.withOpacity(0.2),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
                               Icons.verified_user_outlined,
-                              color: Color(0xFF3B82F6),
+                              color: AppColors.primary,
                               size: 20,
                             ),
                           ),
@@ -210,7 +211,7 @@ class BanksetupView extends StatelessWidget {
               // Option to retry loading bank details
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Color(0xFF3B82F6),
+              backgroundColor: AppColors.primary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -275,14 +276,14 @@ class BanksetupView extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Color(0xFF3B82F6).withOpacity(0.08),
+            color: AppColors.primary.withOpacity(0.08),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Color(0xFF3B82F6).withOpacity(0.2)),
+            border: Border.all(color: AppColors.primary.withOpacity(0.2)),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.info_outline, color: Color(0xFF3B82F6), size: 20),
+              Icon(Icons.info_outline, color: AppColors.primary, size: 20),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(

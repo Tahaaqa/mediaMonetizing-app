@@ -6,6 +6,7 @@ import '../../../../core/utils/CustomSnackBar.dart';
 import '../bloc/event/events.dart';
 import '../bloc/logInBloc/loginBloc.dart';
 import '../bloc/state/states.dart';
+import '../../../../../../../../../core/utils/colors/appColors.dart';
 
 class OtpVerificationScreen extends StatefulWidget {
   final String email;
@@ -17,8 +18,8 @@ class OtpVerificationScreen extends StatefulWidget {
 
 class _OtpVerificationScreenState extends State<OtpVerificationScreen>
     with TickerProviderStateMixin {
-  static const Color primaryBlue = Color(0xFF1E40AF);
-  static const Color accentBlue = Color(0xFF3B82F6);
+  static const Color primaryBlue = AppColors.foreground;
+  static const Color accentBlue = AppColors.primary;
 
   final List<TextEditingController> _controllers =
       List.generate(6, (_) => TextEditingController());
@@ -108,14 +109,14 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
         style: const TextStyle(
           fontSize: 22,
           fontWeight: FontWeight.w800,
-          color: Color(0xFF1E40AF),
+          color: AppColors.foreground,
         ),
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
         decoration: InputDecoration(
           counterText: "",
           filled: true,
           fillColor: _focusNodes[index].hasFocus
-              ? const Color(0xFFEFF6FF)
+              ? AppColors.muted
               : Colors.grey[50],
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),

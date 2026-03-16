@@ -25,7 +25,7 @@ class MediaCreatedSuccessScreen extends StatefulWidget {
 }
 
 class _MediaCreatedSuccessScreenState extends State<MediaCreatedSuccessScreen> {
-  final Color accentBlue = Color(0xFF3B82F6);
+  final Color accentBlue = AppColors.primary;
   final Color backgroundColor = Colors.white;
   final Color textColor = Colors.black;
   bool _isCopying = false;
@@ -69,7 +69,7 @@ class _MediaCreatedSuccessScreenState extends State<MediaCreatedSuccessScreen> {
                       onPressed: () => Navigator.pop(context),
                     ),
                     Text(
-                      'VEXO',
+                      'Lumio',
                       style: TextStyle(
                         color: accentBlue,
                         fontSize: 24,
@@ -396,7 +396,7 @@ class _MediaCreatedSuccessScreenState extends State<MediaCreatedSuccessScreen> {
               ],
             ),
             SizedBox(height: 16),
-            _buildDetailRow('Platform', 'VEXO'),
+            _buildDetailRow('Platform', 'Lumio'),
             _buildDetailRow('Created', formattedDate),
             _buildDetailRow(
               'Content Type',

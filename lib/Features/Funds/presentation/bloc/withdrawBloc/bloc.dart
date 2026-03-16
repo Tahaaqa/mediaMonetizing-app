@@ -1,4 +1,4 @@
-import 'package:Admez/Features/Funds/presentation/bloc/withdrawBloc/states.dart';
+import 'package:Lumio/Features/Funds/presentation/bloc/withdrawBloc/states.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../domain/useCases/requestPayoutUseCase.dart';
 import 'events.dart';

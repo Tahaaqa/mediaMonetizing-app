@@ -1,4 +1,4 @@
-import 'package:Admez/Features/Funds/presentation/bloc/fundsDetailsBloc/states.dart';
+import 'package:Lumio/Features/Funds/presentation/bloc/fundsDetailsBloc/states.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../domain/useCases/getFundsDataUseCase.dart';
 import 'event.dart';

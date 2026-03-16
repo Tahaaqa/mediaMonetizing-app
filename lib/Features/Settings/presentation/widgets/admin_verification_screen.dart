@@ -10,6 +10,7 @@ import '../../../../core/utils/CustomSnackBar.dart';
 import '../../../../core/utils/loader/BasicLoaderIndicator.dart';
 import '../../../../core/utils/textStyles/textStyles.dart';
 import '../../../../serviceLocator.dart';
+import '../../../../../../../../../core/utils/colors/appColors.dart';
 
 class AdminVerificationScreen extends StatefulWidget {
   const AdminVerificationScreen({super.key});
@@ -20,7 +21,7 @@ class AdminVerificationScreen extends StatefulWidget {
 
 class _AdminVerificationScreenState extends State<AdminVerificationScreen> {
   final List<_AdminVerificationRequest> _requests = [];
-  final DateFormat _dateFormat = DateFormat('MMM d, yyyy • HH:mm');
+  final DateFormat _dateFormat = DateFormat('MMM d, yyyy ï¿½ HH:mm');
 
   bool _isLoading = true;
   String? _errorMessage;
@@ -393,9 +394,9 @@ class _AdminVerificationScreenState extends State<AdminVerificationScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Admin • Identity reviews'),
+        title: const Text('Admin ï¿½ Identity reviews'),
       ),
-      backgroundColor: const Color(0xFFF1F5F9),
+      backgroundColor: AppColors.background,
       body: RefreshIndicator(
         onRefresh: _loadRequests,
         child: ListView(

@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:Admez/serviceLocator.dart';
+import 'package:Lumio/serviceLocator.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -22,6 +22,7 @@ import 'core/SharedPref/SharedPrefService.dart';
 import 'core/network/DioSetup.dart';
 import 'core/utils/colors/appColors.dart';
 import 'core/utils/routes/routes.dart';
+import 'core/utils/theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -78,6 +79,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      title: 'Lumio',
+      theme: AppTheme.lightTheme,
       routes: getIt<Routing>().AllRoutes,
       home: BlocProvider(
         create: (context) => getIt<AuthCubit>()..checkUserAuthentication(),
@@ -181,7 +184,7 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: Center(
         child: Gif(
           controller: _gifController,
