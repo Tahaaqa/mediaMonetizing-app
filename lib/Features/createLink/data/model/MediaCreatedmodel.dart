@@ -10,6 +10,7 @@ class MediaCreatedmodel extends MediaCreatedEntity {
     required super.date,
     required super.dataType,
     required super.price,
+    super.status,
   });
 
   factory MediaCreatedmodel.fromJson(Map<String, dynamic> json) {
@@ -22,6 +23,7 @@ class MediaCreatedmodel extends MediaCreatedEntity {
       date: json["date"],
       dataType: json["dataType"],
       price: double.parse(json["price"]['\$numberDecimal']),
+      status: json["productStatus"] ?? 'draft',
     );
   }
 }

@@ -21,6 +21,8 @@ class linkDetModel extends LinkDetEntity {
   final String dataType;
   @override
   final String? imagesPath;
+  @override
+  final String status;
 
   linkDetModel({
     required this.id,
@@ -33,6 +35,7 @@ class linkDetModel extends LinkDetEntity {
     required this.expiry,
     required this.dataType,
     this.imagesPath,
+    this.status = 'draft',
   }) : super(
          id: id,
          content: content,
@@ -44,6 +47,7 @@ class linkDetModel extends LinkDetEntity {
          expiry: expiry,
          imagesPath: imagesPath,
          dataType: dataType,
+         status: status,
        );
 
   factory linkDetModel.fromJson(Map<String, dynamic> json) {
@@ -58,6 +62,7 @@ class linkDetModel extends LinkDetEntity {
       expiry: json["expired"],
       dataType: json["DataType"],
       imagesPath: json["ThumbnailsPath"],
+      status: (json["status"] ?? 'draft').toString(),
     );
   }
 }

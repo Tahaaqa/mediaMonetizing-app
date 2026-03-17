@@ -2,6 +2,7 @@ import 'package:bottom_picker/bottom_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/utils/CustomSnackBar.dart';
 import '../../../../core/utils/validators/setupValidator.dart';
 import '../../../widgets/CustomTextField.dart';
@@ -12,9 +13,9 @@ import '../widgets/CustomDropDown.dart';
 import '../widgets/datePickerWidget.dart';
 import 'package:country_picker_pro/country_picker_pro.dart';
 import '../../../../../../../../../core/utils/colors/appColors.dart';
+import '../../../../core/utils/theme/app_theme.dart';
 
-/// Redesigned SetupView with professional blue theme
-/// Replace your existing lib/Features/accountSetup/presentation/widgets/pageView.dart with this
+/// Neo-Brutalist SetupView — Complete Your Profile
 class SetupView extends StatefulWidget {
   const SetupView({super.key});
 
@@ -40,13 +41,6 @@ class _SetupViewState extends State<SetupView> with TickerProviderStateMixin {
   String? selectedMonth;
   String? selectedYear;
 
-  // Professional blue color palette (matching login screen)
-  static const Color primaryBlue = AppColors.foreground;
-  static const Color accentBlue = AppColors.primary;
-  static const Color lightBlue = AppColors.primary;
-  static const Color veryLightBlue = AppColors.muted;
-  static const Color darkBlue = AppColors.foreground;
-
   // Animation controllers
   late AnimationController _fadeController;
   late AnimationController _slideController;
@@ -57,15 +51,14 @@ class _SetupViewState extends State<SetupView> with TickerProviderStateMixin {
   void initState() {
     super.initState();
 
-    // Initialize animations
     _fadeController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1000),
+      duration: const Duration(milliseconds: 800),
     );
 
     _slideController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 800),
+      duration: const Duration(milliseconds: 600),
     );
 
     _fadeAnimation = CurvedAnimation(
@@ -74,21 +67,20 @@ class _SetupViewState extends State<SetupView> with TickerProviderStateMixin {
     );
 
     _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.3),
+      begin: const Offset(0, 0.15),
       end: Offset.zero,
     ).animate(
       CurvedAnimation(parent: _slideController, curve: Curves.easeOutCubic),
     );
 
-    // Start animations
     _fadeController.forward();
     _slideController.forward();
 
     SystemChrome.setSystemUIOverlayStyle(
       const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        systemNavigationBarColor: Colors.white,
+        statusBarIconBrightness: Brightness.dark,
+        systemNavigationBarColor: AppColors.background,
         systemNavigationBarIconBrightness: Brightness.dark,
       ),
     );
@@ -122,10 +114,10 @@ class _SetupViewState extends State<SetupView> with TickerProviderStateMixin {
       dismissable: true,
       pickerTitle: Text(
         'Birthday Date',
-        style: TextStyle(
-          fontWeight: FontWeight.bold,
+        style: GoogleFonts.spaceGrotesk(
+          fontWeight: FontWeight.w700,
           fontSize: 16,
-          color: accentBlue,
+          color: AppColors.textPrimary,
         ),
       ),
       displayCloseIcon: false,
@@ -140,9 +132,9 @@ class _SetupViewState extends State<SetupView> with TickerProviderStateMixin {
         DateTime.now().day,
       ),
       minDateTime: DateTime(1960),
-      pickerTextStyle: const TextStyle(
-        color: Colors.black54,
-        fontWeight: FontWeight.bold,
+      pickerTextStyle: GoogleFonts.inter(
+        color: AppColors.textPrimary,
+        fontWeight: FontWeight.w600,
         fontSize: 16,
       ),
       onSubmit: (index) {
@@ -154,26 +146,23 @@ class _SetupViewState extends State<SetupView> with TickerProviderStateMixin {
         });
       },
       buttonStyle: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [accentBlue, primaryBlue],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: const BorderRadius.all(Radius.circular(12)),
+        color: AppColors.primary,
+        border: Border.all(color: AppColors.border, width: 2),
+        borderRadius: BorderRadius.circular(AppRadius.button),
       ),
-      buttonContent: const Row(
+      buttonContent: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
             "Done",
-            style: TextStyle(
-              color: Colors.white,
+            style: GoogleFonts.inter(
+              color: AppColors.textOnPrimary,
               fontSize: 16,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
             ),
           ),
-          SizedBox(width: 8),
-          Icon(Icons.check, color: Colors.white, size: 20),
+          const SizedBox(width: 8),
+          const Icon(Icons.check, color: AppColors.textOnPrimary, size: 20),
         ],
       ),
     ).show(context);
@@ -199,7 +188,6 @@ class _SetupViewState extends State<SetupView> with TickerProviderStateMixin {
         ),
       );
     } else {
-      // Show error messages
       if (date == null) {
         showCustomSnackBar(context, 'Please select your date of birth');
       }
@@ -225,89 +213,45 @@ class _SetupViewState extends State<SetupView> with TickerProviderStateMixin {
           }
         },
         child: Scaffold(
+          backgroundColor: AppColors.background,
           resizeToAvoidBottomInset: true,
-          body: Stack(
-            children: [
-              // Animated gradient background
-              Positioned.fill(
-                child: Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [primaryBlue, accentBlue, lightBlue],
-                    ),
-                  ),
+          body: SafeArea(
+            child: Column(
+              children: [
+                // Header
+                FadeTransition(
+                  opacity: _fadeAnimation,
+                  child: _buildHeader(),
                 ),
-              ),
 
-              // Animated circles decoration
-              ...List.generate(3, (index) {
-                return Positioned(
-                  top: -100 + (index * 50),
-                  left: -50 - (index * 80),
-                  child: FadeTransition(
-                    opacity: _fadeAnimation,
-                    child: Container(
-                      width: 200 + (index * 50),
-                      height: 200 + (index * 50),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white.withOpacity(0.05 - (index * 0.01)),
+                // Form card
+                Expanded(
+                  child: SlideTransition(
+                    position: _slideAnimation,
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      padding: EdgeInsets.only(
+                        left: 20,
+                        right: 20,
+                        top: 0,
+                        bottom:
+                            keyboardHeight > 0 ? keyboardHeight + 20 : 30,
                       ),
-                    ),
-                  ),
-                );
-              }),
-
-              // Content
-              SafeArea(
-                child: Column(
-                  children: [
-                    // Header
-                    FadeTransition(
-                      opacity: _fadeAnimation,
-                      child: _buildHeader(),
-                    ),
-
-                    // Form section with card
-                    Expanded(
-                      child: SlideTransition(
-                        position: _slideAnimation,
-                        child: Container(
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: const BorderRadius.only(
-                              topLeft: Radius.circular(40),
-                              topRight: Radius.circular(40),
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: darkBlue.withOpacity(0.2),
-                                blurRadius: 20,
-                                offset: const Offset(0, -5),
-                              ),
-                            ],
-                          ),
-                          child: SingleChildScrollView(
-                            physics: const BouncingScrollPhysics(),
-                            padding: EdgeInsets.only(
-                              left: 30,
-                              right: 30,
-                              top: 35,
-                              bottom:
-                                  keyboardHeight > 0 ? keyboardHeight + 20 : 30,
-                            ),
-                            child: _buildForm(),
-                          ),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: AppColors.card,
+                          border: Border.all(color: AppColors.border, width: 2),
+                          borderRadius: AppRadius.cardRadius,
+                          boxShadow: AppShadows.card,
                         ),
+                        padding: const EdgeInsets.all(24),
+                        child: _buildForm(),
                       ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -316,23 +260,28 @@ class _SetupViewState extends State<SetupView> with TickerProviderStateMixin {
 
   Widget _buildHeader() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 30),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
       child: Column(
         children: [
           // Back button
           Row(
             children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: IconButton(
-                  icon: const Icon(
-                    Icons.arrow_back_rounded,
-                    color: Colors.white,
+              GestureDetector(
+                onTap: () => Navigator.of(context).pop(),
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.card,
+                    border: Border.all(color: AppColors.border, width: 2),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    boxShadow: AppShadows.hardBlack(offset: 2),
                   ),
-                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Icon(
+                    Icons.arrow_back_rounded,
+                    color: AppColors.foreground,
+                    size: 22,
+                  ),
                 ),
               ),
             ],
@@ -348,52 +297,46 @@ class _SetupViewState extends State<SetupView> with TickerProviderStateMixin {
               _buildProgressDot(false),
             ],
           ),
-          const SizedBox(height: 25),
+          const SizedBox(height: 20),
 
           // Title and subtitle
-          const Text(
+          Text(
             "Complete Your Profile",
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w800,
-              color: Colors.white,
-              letterSpacing: 0.5,
+            style: GoogleFonts.spaceGrotesk(
+              fontSize: 26,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+              letterSpacing: 0.3,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Text(
             "Just a few more details to get started",
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: GoogleFonts.inter(
               fontSize: 15,
-              color: Colors.white.withOpacity(0.9),
+              color: AppColors.textSecondary,
               fontWeight: FontWeight.w500,
             ),
           ),
+          const SizedBox(height: 20),
         ],
       ),
     );
   }
 
   Widget _buildProgressDot(bool isActive) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      width: isActive ? 12 : 8,
-      height: isActive ? 12 : 8,
+    return Container(
+      width: isActive ? 14 : 10,
+      height: isActive ? 14 : 10,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: isActive ? Colors.white : Colors.white.withOpacity(0.4),
-        boxShadow:
-            isActive
-                ? [
-                  BoxShadow(
-                    color: Colors.white.withOpacity(0.5),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-                : null,
+        color: isActive ? AppColors.primary : AppColors.muted,
+        border: Border.all(
+          color: AppColors.border,
+          width: 2,
+        ),
       ),
     );
   }
@@ -401,10 +344,10 @@ class _SetupViewState extends State<SetupView> with TickerProviderStateMixin {
   Widget _buildProgressLine(bool isActive) {
     return Container(
       width: 40,
-      height: 2,
+      height: 3,
       margin: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
-        color: isActive ? Colors.white : Colors.white.withOpacity(0.4),
+        color: isActive ? AppColors.foreground : AppColors.muted,
         borderRadius: BorderRadius.circular(2),
       ),
     );
@@ -423,7 +366,6 @@ class _SetupViewState extends State<SetupView> with TickerProviderStateMixin {
           ),
           const SizedBox(height: 20),
 
-          // First Name (Full Width - No Overflow)
           _buildFieldLabel("First Name"),
           const SizedBox(height: 8),
           CustomTextField(
@@ -438,7 +380,6 @@ class _SetupViewState extends State<SetupView> with TickerProviderStateMixin {
           ),
           const SizedBox(height: 20),
 
-          // Last Name (Full Width - No Overflow)
           _buildFieldLabel("Last Name"),
           const SizedBox(height: 8),
           CustomTextField(
@@ -457,7 +398,6 @@ class _SetupViewState extends State<SetupView> with TickerProviderStateMixin {
           _buildSectionTitle("Address Information", Icons.location_on_outlined),
           const SizedBox(height: 20),
 
-          // Street Address
           _buildFieldLabel("Street Address"),
           const SizedBox(height: 8),
           CustomTextField(
@@ -472,7 +412,6 @@ class _SetupViewState extends State<SetupView> with TickerProviderStateMixin {
           ),
           const SizedBox(height: 20),
 
-          // City
           _buildFieldLabel("City"),
           const SizedBox(height: 8),
           CustomTextField(
@@ -487,7 +426,6 @@ class _SetupViewState extends State<SetupView> with TickerProviderStateMixin {
           ),
           const SizedBox(height: 20),
 
-          // Postal Code
           _buildFieldLabel("Postal Code"),
           const SizedBox(height: 8),
           CustomTextField(
@@ -502,7 +440,6 @@ class _SetupViewState extends State<SetupView> with TickerProviderStateMixin {
           ),
           const SizedBox(height: 20),
 
-          // Country Dropdown
           _buildFieldLabel("Country"),
           const SizedBox(height: 8),
           CustomCountryDropdown(
@@ -519,7 +456,6 @@ class _SetupViewState extends State<SetupView> with TickerProviderStateMixin {
           _buildSectionTitle("Additional Details", Icons.info_outline_rounded),
           const SizedBox(height: 20),
 
-          // Date of Birth
           _buildFieldLabel("Date of Birth"),
           const SizedBox(height: 8),
           GestureDetector(
@@ -528,68 +464,54 @@ class _SetupViewState extends State<SetupView> with TickerProviderStateMixin {
           ),
           const SizedBox(height: 40),
 
-          // Complete Setup Button with gradient
+          // Complete Setup Button — neo-brutalist
           BlocBuilder<SetupBloc, setupState>(
             builder: (context, state) {
               final isLoading = state is SetupLoading;
 
-              return Container(
-                width: double.infinity,
-                height: 56,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [accentBlue, primaryBlue],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+              return GestureDetector(
+                onTap: isLoading ? null : _submitForm,
+                child: Container(
+                  width: double.infinity,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: isLoading ? AppColors.muted : AppColors.primary,
+                    border: Border.all(color: AppColors.border, width: 2),
+                    borderRadius: BorderRadius.circular(AppRadius.button),
+                    boxShadow: isLoading ? [] : AppShadows.hardBlack(offset: 4),
                   ),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: accentBlue.withOpacity(0.4),
-                      blurRadius: 15,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: isLoading ? null : _submitForm,
-                    borderRadius: BorderRadius.circular(16),
-                    child: Center(
-                      child:
-                          isLoading
-                              ? const SizedBox(
-                                width: 24,
-                                height: 24,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                    Colors.white,
-                                  ),
-                                ),
-                              )
-                              : const Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    'Complete Setup',
-                                    style: TextStyle(
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white,
-                                      letterSpacing: 0.5,
-                                    ),
-                                  ),
-                                  SizedBox(width: 10),
-                                  Icon(
-                                    Icons.check_circle_outline_rounded,
-                                    color: Colors.white,
-                                    size: 22,
-                                  ),
-                                ],
+                  child: Center(
+                    child: isLoading
+                        ? const SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                AppColors.foreground,
                               ),
-                    ),
+                            ),
+                          )
+                        : Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                'Complete Setup',
+                                style: GoogleFonts.spaceGrotesk(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textOnPrimary,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              const Icon(
+                                Icons.check_circle_outline_rounded,
+                                color: AppColors.textOnPrimary,
+                                size: 22,
+                              ),
+                            ],
+                          ),
                   ),
                 ),
               );
@@ -607,18 +529,19 @@ class _SetupViewState extends State<SetupView> with TickerProviderStateMixin {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: veryLightBlue,
-            borderRadius: BorderRadius.circular(8),
+            color: AppColors.primary.withOpacity(0.15),
+            border: Border.all(color: AppColors.border, width: 2),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
-          child: Icon(icon, color: accentBlue, size: 20),
+          child: Icon(icon, color: AppColors.foreground, size: 20),
         ),
         const SizedBox(width: 12),
         Text(
           title,
-          style: const TextStyle(
+          style: GoogleFonts.spaceGrotesk(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: darkBlue,
+            color: AppColors.textPrimary,
           ),
         ),
       ],
@@ -628,10 +551,10 @@ class _SetupViewState extends State<SetupView> with TickerProviderStateMixin {
   Widget _buildFieldLabel(String label) {
     return Text(
       label,
-      style: const TextStyle(
+      style: GoogleFonts.inter(
         fontSize: 14,
         fontWeight: FontWeight.w600,
-        color: darkBlue,
+        color: AppColors.textPrimary,
         letterSpacing: 0.3,
       ),
     );

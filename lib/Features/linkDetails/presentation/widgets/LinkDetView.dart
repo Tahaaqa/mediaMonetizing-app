@@ -160,7 +160,7 @@ class _LinkViewState extends State<LinkView> {
                 price: state.Details.price,
               ),
               const SizedBox(height: 15),
-              UrlCopy(url: state.Details.url),
+              UrlCopy(url: state.Details.url, status: state.Details.status),
               const SizedBox(height: 15),
               _buildExpirySection(state),
             ],
@@ -311,15 +311,10 @@ class _ExpiryConfirmationDialog extends StatelessWidget {
       insetPadding: const EdgeInsets.all(20),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
-            ),
-          ],
+          color: AppColors.card,
+          border: Border.all(color: AppColors.border, width: 2),
+          borderRadius: AppRadius.cardRadius,
+          boxShadow: AppShadows.card,
         ),
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -329,27 +324,27 @@ class _ExpiryConfirmationDialog extends StatelessWidget {
             children: [
               // Warning Icon
               Container(
-                width: 60,
-                height: 60,
+                width: 56,
+                height: 56,
                 decoration: BoxDecoration(
-                  color: Colors.red.withOpacity(0.1),
-                  shape: BoxShape.circle,
+                  color: AppColors.error.withOpacity(0.1),
+                  border: Border.all(color: AppColors.border, width: 2),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: const Icon(
                   Icons.warning_rounded,
-                  size: 32,
-                  color: Colors.redAccent,
+                  size: 28,
+                  color: AppColors.error,
                 ),
               ),
               const SizedBox(height: 20),
               // Title
               Text(
                 "Confirm Link Expiration",
-                style: TextStyle(
+                style: AppTextStyles.header.copyWith(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: Colors.grey[800],
-                  letterSpacing: 0.5,
+                  color: AppColors.textPrimary,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -357,40 +352,37 @@ class _ExpiryConfirmationDialog extends StatelessWidget {
               // Message
               Text(
                 "This link will be permanently disabled. Any earned funds will remain available for withdrawal.",
-                style: TextStyle(
+                style: AppTextStyles.blackRegularText.copyWith(
                   fontSize: 14,
-                  fontWeight: FontWeight.w400,
-                  color: Colors.grey[600],
+                  color: AppColors.textSecondary,
                   height: 1.4,
                 ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
               // Expire Button
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton(
-                  onPressed: onConfirm,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.redAccent,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    elevation: 0,
+              GestureDetector(
+                onTap: onConfirm,
+                child: Container(
+                  width: double.infinity,
+                  height: 50,
+                  decoration: BoxDecoration(
+                    color: AppColors.error,
+                    border: Border.all(color: AppColors.border, width: 2),
+                    borderRadius: BorderRadius.circular(AppRadius.button),
+                    boxShadow: AppShadows.hardBlack(offset: 3),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.lock_clock, size: 20),
-                      SizedBox(width: 8),
+                      const Icon(Icons.lock_clock, size: 20, color: AppColors.textOnDark),
+                      const SizedBox(width: 8),
                       Text(
                         'Disable Link',
-                        style: TextStyle(
+                        style: AppTextStyles.blackRegularText.copyWith(
                           fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textOnDark,
                         ),
                       ),
                     ],
@@ -399,22 +391,24 @@ class _ExpiryConfirmationDialog extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               // Cancel Button
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  style: TextButton.styleFrom(
-                    foregroundColor: Colors.grey[700],
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+              GestureDetector(
+                onTap: () => Navigator.of(context).pop(),
+                child: Container(
+                  width: double.infinity,
+                  height: 50,
+                  decoration: BoxDecoration(
+                    color: AppColors.muted,
+                    border: Border.all(color: AppColors.border, width: 2),
+                    borderRadius: BorderRadius.circular(AppRadius.button),
                   ),
-                  child: const Text(
-                    'Keep Active',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
+                  child: Center(
+                    child: Text(
+                      'Keep Active',
+                      style: AppTextStyles.blackRegularText.copyWith(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ),
                 ),

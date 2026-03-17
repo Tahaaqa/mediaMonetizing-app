@@ -38,6 +38,8 @@ class Linkcardwidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final isMedia = link.dataType == "media";
     final isExpired = link.expired;
+    final isDraft = !isExpired && link.status == 'draft';
+    final isLive = !isExpired && link.status == 'live';
 
     return GestureDetector(
       onTap: () {
@@ -118,6 +120,40 @@ class Linkcardwidget extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 10,
                               color: AppColors.error,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        )
+                      else if (isDraft)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.orange.withOpacity(0.1),
+                            border: Border.all(color: Colors.orange, width: 2),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                          ),
+                          child: const Text(
+                            "Setup Required",
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: Colors.orange,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        )
+                      else if (isLive)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AppColors.success.withOpacity(0.1),
+                            border: Border.all(color: AppColors.success, width: 2),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                          ),
+                          child: Text(
+                            "Live",
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: AppColors.success,
                               fontWeight: FontWeight.w500,
                             ),
                           ),

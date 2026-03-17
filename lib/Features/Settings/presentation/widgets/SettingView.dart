@@ -1,11 +1,10 @@
-
 import 'package:easy_url_launcher/easy_url_launcher.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_custom_tabs/flutter_custom_tabs.dart' as custom_tabs;
 import 'package:flutter_skeleton_ui/flutter_skeleton_ui.dart';
-import 'package:material_dialogs/dialogs.dart';
+
 import 'package:permission_handler/permission_handler.dart';
 import '../../../../core/FCM/NotificationsInit.dart';
 import '../../../../core/network/DioSetup.dart';
@@ -19,8 +18,6 @@ import '../../../../core/utils/theme/app_theme.dart';
 import '../../../../serviceLocator.dart';
 import '../../../bankAccountSetup/presentation/screens/bankSetupScreen.dart';
 import '../../../widgets/CustomButton.dart';
-import 'admin_verification_screen.dart';
-import 'verificationScreen.dart';
 import '../bloc/SettingsBloc/bloc.dart';
 import '../bloc/SettingsBloc/events.dart';
 import '../bloc/SettingsBloc/state.dart';
@@ -70,8 +67,9 @@ class _SettingPageViewState extends State<SettingPageView> {
     });
 
     try {
-      final response =
-          await getIt<DioClient>().dio.post('/stripe-setup/account-link');
+      final response = await getIt<DioClient>().dio.post(
+        '/stripe-setup/account-link',
+      );
       final data = response.data['data'];
 
       if (data != null && data['url'] != null) {
@@ -147,13 +145,8 @@ class _SettingPageViewState extends State<SettingPageView> {
                     _buildBankAccountSection(),
                     const SizedBox(height: 28),
 
-                _buildVerificationSection(),
-                const SizedBox(height: 28),
-
-                _buildAdminSection(),
-
-                // Legal Section
-                _buildLegalSection(),
+                    // Legal Section
+                    _buildLegalSection(),
                     const SizedBox(height: 28),
 
                     // Support Section
@@ -188,10 +181,7 @@ class _SettingPageViewState extends State<SettingPageView> {
         const SizedBox(height: 8),
         Text(
           "Manage your account preferences and security settings",
-          style: AppTextStyles.bodySmall.copyWith(
-            fontSize: 14,
-            height: 1.4,
-          ),
+          style: AppTextStyles.bodySmall.copyWith(fontSize: 14, height: 1.4),
         ),
       ],
     );
@@ -222,9 +212,10 @@ class _SettingPageViewState extends State<SettingPageView> {
                 borderRadius: BorderRadius.circular(AppRadius.card),
                 boxShadow: AppShadows.hardBlack(offset: 3),
               ),
-              child: state is SettingsSuccess
-                  ? _buildStripeAccountCard(state)
-                  : _buildSkeletonCard(),
+              child:
+                  state is SettingsSuccess
+                      ? _buildStripeAccountCard(state)
+                      : _buildSkeletonCard(),
             ),
           ],
         );
@@ -257,9 +248,10 @@ class _SettingPageViewState extends State<SettingPageView> {
                 borderRadius: BorderRadius.circular(AppRadius.card),
                 boxShadow: AppShadows.hardBlack(offset: 3),
               ),
-              child: state is SettingsSuccess
-                  ? _buildBankAccountCard(state)
-                  : _buildSkeletonCard(),
+              child:
+                  state is SettingsSuccess
+                      ? _buildBankAccountCard(state)
+                      : _buildSkeletonCard(),
             ),
           ],
         );
@@ -277,7 +269,10 @@ class _SettingPageViewState extends State<SettingPageView> {
         borderRadius: BorderRadius.circular(18),
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 16,
+        ),
         leading: Container(
           width: 50,
           height: 50,
@@ -287,7 +282,9 @@ class _SettingPageViewState extends State<SettingPageView> {
             borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           child: Icon(
-            isSetupRequired ? Icons.pending_actions_rounded : Icons.verified_rounded,
+            isSetupRequired
+                ? Icons.pending_actions_rounded
+                : Icons.verified_rounded,
             color: statusColor,
             size: 24,
           ),
@@ -301,7 +298,9 @@ class _SettingPageViewState extends State<SettingPageView> {
           ),
         ),
         subtitle: Text(
-          isSetupRequired ? "Setup required to receive payments" : "Active and verified",
+          isSetupRequired
+              ? "Setup required to receive payments"
+              : "Active and verified",
           style: AppTextStyles.blackRegularText.copyWith(
             color: statusColor,
             fontSize: 14,
@@ -325,7 +324,8 @@ class _SettingPageViewState extends State<SettingPageView> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => Banksetupscreen(country: state.settings.country),
+              builder:
+                  (context) => Banksetupscreen(country: state.settings.country),
             ),
           );
         },
@@ -333,54 +333,38 @@ class _SettingPageViewState extends State<SettingPageView> {
     );
   }
 
-  Color _stripeStatusColor(String status, bool hasAccount) {
-    if (!hasAccount) return Colors.orange;
-    switch (status) {
-      case 'verified':
-        return Colors.green;
-      case 'pending':
-        return Colors.orange;
-      default:
-        return Colors.redAccent;
-    }
+  Color _stripeStatusColor(bool chargesEnabled, bool payoutsEnabled) {
+    if (chargesEnabled && payoutsEnabled) return Colors.green;
+    if (chargesEnabled) return Colors.orange;
+    return Colors.redAccent;
   }
 
-  String _stripeStatusSubtitle(String status, bool hasAccount) {
+  String _stripeStatusSubtitle(
+    bool chargesEnabled,
+    bool payoutsEnabled,
+    bool hasAccount,
+  ) {
     if (!hasAccount) {
-      return "Create your Stripe Connect account to enable payouts.";
+      return "Create your Stripe account to start receiving payments.";
     }
-    switch (status) {
-      case 'verified':
-        return "Stripe payouts are ready. You can receive transfers.";
-      case 'pending':
-        return "Stripe is reviewing your information. We'll notify you once it's done.";
-      default:
-        return "Action required in Stripe before payouts can be sent.";
+    if (chargesEnabled && payoutsEnabled) {
+      return "Stripe is ready. You can receive payments and withdraw funds.";
     }
+    if (chargesEnabled) {
+      return "Stripe is active, but payout information is still being verified.";
+    }
+    return "Action required in Stripe to enable payments and payouts.";
   }
 
-  String _stripeStatusLabel(String status, bool hasAccount) {
-    if (!hasAccount) return "Not started";
-    switch (status) {
-      case 'verified':
-        return "Verified";
-      case 'pending':
-        return "Pending";
-      default:
-        return "Action needed";
-    }
+  String _stripeStatusLabel(bool chargesEnabled, bool payoutsEnabled) {
+    if (chargesEnabled && payoutsEnabled) return "Verified";
+    if (chargesEnabled) return "Payouts Pending";
+    return "Action Needed";
   }
 
-  IconData _stripeStatusIcon(String status, bool hasAccount) {
-    if (!hasAccount) return Icons.link_off_rounded;
-    switch (status) {
-      case 'verified':
-        return Icons.verified_rounded;
-      case 'pending':
-        return Icons.pending_actions_rounded;
-      default:
-        return Icons.error_outline_rounded;
-    }
+  IconData _stripeStatusIcon(bool chargesEnabled, bool payoutsEnabled) {
+    if (chargesEnabled && payoutsEnabled) return Icons.verified_rounded;
+    return Icons.pending_actions_rounded;
   }
 
   Widget _buildLegalSection() {
@@ -426,111 +410,31 @@ class _SettingPageViewState extends State<SettingPageView> {
     );
   }
 
-  Widget _buildAdminSection() {
-    return BlocBuilder<SettingsBloc, SettingsState>(
-      builder: (context, state) {
-        if (state is! SettingsSuccess || !state.settings.isAdmin) {
-          return const SizedBox.shrink();
-        }
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 8.0),
-              child: Text(
-                "Admin Tools",
-                style: AppTextStyles.blackRegularText.copyWith(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: _textColor,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              decoration: BoxDecoration(
-                color: _cardColor,
-                border: Border.all(color: AppColors.border, width: 2),
-                borderRadius: BorderRadius.circular(AppRadius.card),
-                boxShadow: AppShadows.hardBlack(offset: 3),
-              ),
-              child: ListTile(
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-                leading: Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: Colors.purple.withOpacity(0.12),
-                    border: Border.all(color: AppColors.border, width: 2),
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                  ),
-                  child: const Icon(Icons.verified_user, color: Colors.purple),
-                ),
-                title: Text(
-                  "Identity reviews",
-                  style: AppTextStyles.blackRegularText.copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: _textColor,
-                  ),
-                ),
-                subtitle: Text(
-                  "Manually approve or reject KYC submissions.",
-                  style: AppTextStyles.blackRegularText.copyWith(
-                    color: _secondaryTextColor,
-                    fontSize: 14,
-                  ),
-                ),
-                trailing: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: Colors.purple.withOpacity(0.12),
-                    border: Border.all(color: AppColors.border, width: 2),
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                  ),
-                  child: const Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    color: Colors.purple,
-                    size: 16,
-                  ),
-                ),
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const AdminVerificationScreen(),
-                    ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 28),
-          ],
-        );
-      },
-    );
-  }
-
   Widget _buildStripeAccountCard(SettingsSuccess state) {
     final hasAccount = (state.settings.stripeAccountId ?? '').isNotEmpty;
     final needsOnboarding = state.settings.stripeOnboardingRequired;
-    final stripeStatus = state.settings.stripeAccountStatus;
-    final statusColor = _stripeStatusColor(stripeStatus, hasAccount);
-    final subtitle = _stripeStatusSubtitle(stripeStatus, hasAccount);
-    final statusLabel = _stripeStatusLabel(stripeStatus, hasAccount);
-    final icon = _stripeStatusIcon(stripeStatus, hasAccount);
+    final chargesEnabled = state.settings.chargesEnabled;
+    final payoutsEnabled = state.settings.payoutsEnabled;
+    final statusColor = _stripeStatusColor(chargesEnabled, payoutsEnabled);
+    final subtitle = _stripeStatusSubtitle(
+      chargesEnabled,
+      payoutsEnabled,
+      hasAccount,
+    );
+    final statusLabel = _stripeStatusLabel(chargesEnabled, payoutsEnabled);
+    final icon = _stripeStatusIcon(chargesEnabled, payoutsEnabled);
     final ctaLabel =
-        hasAccount ? "Continue payout setup" : "Create Stripe account";
+        hasAccount ? "Complete setup in Stripe" : "Create Stripe account";
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ListTile(
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: 16,
+          ),
+          isThreeLine: true,
           leading: Container(
             width: 50,
             height: 50,
@@ -551,6 +455,8 @@ class _SettingPageViewState extends State<SettingPageView> {
           ),
           subtitle: Text(
             subtitle,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: AppTextStyles.blackRegularText.copyWith(
               color: statusColor,
               fontSize: 14,
@@ -582,142 +488,28 @@ class _SettingPageViewState extends State<SettingPageView> {
               color: _launchingStripe ? Colors.grey.shade300 : _primaryColor,
               onPressed:
                   _launchingStripe ? () {} : () => _launchStripeOnboarding(),
-              child: _launchingStripe
-                  ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+              child:
+                  _launchingStripe
+                      ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.white,
+                          ),
+                        ),
+                      )
+                      : Text(
+                        ctaLabel,
+                        style: AppTextStyles.blackRegularText.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    )
-                  : Text(
-                      ctaLabel,
-                      style: AppTextStyles.blackRegularText.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
             ),
           ),
       ],
-    );
-  }
-
-  Widget _buildVerificationSection() {
-    return BlocBuilder<SettingsBloc, SettingsState>(
-      builder: (context, state) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 8.0),
-              child: Text(
-                "Identity Verification",
-                style: AppTextStyles.blackRegularText.copyWith(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: _textColor,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              decoration: BoxDecoration(
-                color: _cardColor,
-                border: Border.all(color: AppColors.border, width: 2),
-                borderRadius: BorderRadius.circular(AppRadius.card),
-                boxShadow: AppShadows.hardBlack(offset: 3),
-              ),
-              child: state is SettingsSuccess
-                  ? _buildVerificationCard(state)
-                  : _buildSkeletonCard(),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildVerificationCard(SettingsSuccess state) {
-    final verificationStatus = state.settings.verificationStatus;
-    final requiresAction = verificationStatus != 'verified';
-
-    Color statusColor;
-    String subtitle;
-    IconData icon;
-
-    switch (verificationStatus) {
-      case 'verified':
-        statusColor = Colors.green;
-        subtitle = 'Verified. You can withdraw your funds.';
-        icon = Icons.verified_user_rounded;
-        break;
-      case 'pending_verification':
-        statusColor = Colors.orange;
-        subtitle = 'Your documents are under manual review.';
-        icon = Icons.pending_actions_rounded;
-        break;
-      case 'rejected':
-        statusColor = Colors.red;
-        subtitle = 'Your last submission was rejected. Please upload again.';
-        icon = Icons.error_outline_rounded;
-        break;
-      default:
-        statusColor = _primaryColor;
-        subtitle = 'Required before withdrawing funds.';
-        icon = Icons.badge_outlined;
-    }
-
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      leading: Container(
-        width: 50,
-        height: 50,
-        decoration: BoxDecoration(
-          color: statusColor.withOpacity(0.1),
-          border: Border.all(color: AppColors.border, width: 2),
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-        ),
-        child: Icon(icon, color: statusColor, size: 24),
-      ),
-      title: Text(
-        "Identity Verification",
-        style: AppTextStyles.blackRegularText.copyWith(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          color: _textColor,
-        ),
-      ),
-      subtitle: Text(
-        subtitle,
-        style: AppTextStyles.blackRegularText.copyWith(
-          color: statusColor,
-          fontSize: 14,
-        ),
-      ),
-      trailing: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: statusColor.withOpacity(0.1),
-          border: Border.all(color: AppColors.border, width: 2),
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-        ),
-        child: Icon(
-          requiresAction ? Icons.arrow_forward_ios_rounded : Icons.check_rounded,
-          color: statusColor,
-          size: 16,
-        ),
-      ),
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const VerificationScreen()),
-        ).then((_) {
-          context.read<SettingsBloc>().add(SettingsFetch());
-        });
-      },
     );
   }
 
@@ -750,7 +542,11 @@ class _SettingPageViewState extends State<SettingPageView> {
           border: Border.all(color: AppColors.border, width: 2),
           borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
-        child: Icon(Icons.arrow_forward_ios_rounded, color: AppColors.textMuted, size: 14),
+        child: Icon(
+          Icons.arrow_forward_ios_rounded,
+          color: AppColors.textMuted,
+          size: 14,
+        ),
       ),
       onTap: () => _launchWithCustomTabs(url),
     );
@@ -780,7 +576,10 @@ class _SettingPageViewState extends State<SettingPageView> {
             boxShadow: AppShadows.hardBlack(offset: 3),
           ),
           child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 16,
+            ),
             leading: Container(
               width: 40,
               height: 40,
@@ -789,7 +588,11 @@ class _SettingPageViewState extends State<SettingPageView> {
                 border: Border.all(color: AppColors.border, width: 2),
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
-              child: Icon(Icons.support_agent_outlined, color: _primaryColor, size: 20),
+              child: Icon(
+                Icons.support_agent_outlined,
+                color: _primaryColor,
+                size: 20,
+              ),
             ),
             title: Text(
               "Contact Support",
@@ -801,9 +604,7 @@ class _SettingPageViewState extends State<SettingPageView> {
             ),
             subtitle: Text(
               "Get help with your account",
-              style: AppTextStyles.bodySmall.copyWith(
-                fontSize: 14,
-              ),
+              style: AppTextStyles.bodySmall.copyWith(fontSize: 14),
             ),
             trailing: Container(
               width: 32,
@@ -813,7 +614,11 @@ class _SettingPageViewState extends State<SettingPageView> {
                 border: Border.all(color: AppColors.border, width: 2),
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
-              child: Icon(Icons.arrow_forward_ios_rounded, color: AppColors.textMuted, size: 14),
+              child: Icon(
+                Icons.arrow_forward_ios_rounded,
+                color: AppColors.textMuted,
+                size: 14,
+              ),
             ),
             onTap: () async {
               await EasyLauncher.email(
@@ -841,7 +646,10 @@ class _SettingPageViewState extends State<SettingPageView> {
             boxShadow: AppShadows.hardBlack(offset: 3),
           ),
           child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 14,
+            ),
             leading: Container(
               width: 40,
               height: 40,
@@ -850,7 +658,11 @@ class _SettingPageViewState extends State<SettingPageView> {
                 border: Border.all(color: AppColors.border, width: 2),
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
-              child: Icon(Icons.logout_rounded, color: AppColors.foreground, size: 20),
+              child: Icon(
+                Icons.logout_rounded,
+                color: AppColors.foreground,
+                size: 20,
+              ),
             ),
             title: Text(
               "Sign Out",
@@ -881,7 +693,10 @@ class _SettingPageViewState extends State<SettingPageView> {
             ],
           ),
           child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 14,
+            ),
             leading: Container(
               width: 40,
               height: 40,
@@ -890,7 +705,11 @@ class _SettingPageViewState extends State<SettingPageView> {
                 border: Border.all(color: AppColors.error, width: 2),
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
-              child: Icon(Icons.delete_outline_rounded, color: Colors.red, size: 20),
+              child: Icon(
+                Icons.delete_outline_rounded,
+                color: Colors.red,
+                size: 20,
+              ),
             ),
             title: Text(
               "Delete Account",
@@ -926,109 +745,258 @@ class _SettingPageViewState extends State<SettingPageView> {
   }
 
   void _showLogoutConfirmation() {
-    Dialogs.materialDialog(
-      msg: 'Are you sure you want to sign out?',
-      title: "Sign Out",
-      color: Colors.white,
+    showDialog(
       context: context,
-      actions: [
-        Row(
-          children: [
-            Expanded(
-              child: Custombutton(
-                height: 50,
-                color: Colors.grey[300],
-                child: Text('Cancel', style: AppTextStyles.blackRegularText.copyWith(color: Colors.grey[700],fontWeight: FontWeight.w600 , fontSize: 16 )),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
+      builder: (BuildContext context) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.all(20),
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppColors.card,
+              border: Border.all(color: AppColors.border, width: 2),
+              borderRadius: AppRadius.cardRadius,
+              boxShadow: AppShadows.card,
             ),
-            SizedBox(width: 12),
-            Expanded(
-              child: Custombutton(
-                height: 50,
-                color: AppColors.primary,
-                child: Text('Sign Out', style: AppTextStyles.blackRegularText.copyWith(color: Colors.black, fontWeight: FontWeight.w600  , fontSize: 16 )),
-                onPressed: () async {
-                  await FCMHandler.dispose();
-                  await getIt<SharedPrefrenceServices>().clearSharedPref();
-                  if (mounted) {
-                    Navigator.pushNamedAndRemoveUntil(
-                      context,
-                      '/login',
-                          (Route<dynamic> route) => false,
-                    );
-                  }
-                },
-              ),
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: AppColors.foreground.withOpacity(0.08),
+                    border: Border.all(color: AppColors.border, width: 2),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                  child: const Icon(
+                    Icons.logout_rounded,
+                    size: 28,
+                    color: AppColors.foreground,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  'Sign Out',
+                  style: AppTextStyles.blackRegularText.copyWith(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Are you sure you want to sign out?',
+                  style: AppTextStyles.blackRegularText.copyWith(
+                    fontSize: 14,
+                    color: AppColors.textSecondary,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Custombutton(
+                        height: 50,
+                        color: AppColors.muted,
+                        child: Text(
+                          'Cancel',
+                          style: AppTextStyles.blackRegularText.copyWith(
+                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
+                        ),
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Custombutton(
+                        height: 50,
+                        color: AppColors.primary,
+                        child: Text(
+                          'Sign Out',
+                          style: AppTextStyles.blackRegularText.copyWith(
+                            color: AppColors.textOnPrimary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
+                        ),
+                        onPressed: () async {
+                          await FCMHandler.dispose();
+                          await getIt<SharedPrefrenceServices>()
+                              .clearSharedPref();
+                          if (mounted) {
+                            Navigator.pushNamedAndRemoveUntil(
+                              context,
+                              '/login',
+                              (Route<dynamic> route) => false,
+                            );
+                          }
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),
-      ],
+          ),
+        );
+      },
     );
   }
 
   void _showDeleteAccountConfirmation() {
-    Dialogs.materialDialog(
-      msg: 'This action cannot be undone. All your data will be permanently deleted.',
-      title: "Delete Account",
-      titleStyle: TextStyle(color: Colors.red, fontWeight: FontWeight.w700),
-      color: Colors.white,
+    showDialog(
       context: context,
-      actions: [
-        Row(
-          children: [
-            Expanded(
-              child: Custombutton(
-                height: 50,
-                color: Colors.grey[300],
-                child: Text('Cancel', style: AppTextStyles.blackRegularText.copyWith(color: Colors.grey[700], fontWeight: FontWeight.w600 , fontSize: 16)),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
+      builder: (BuildContext context) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.all(20),
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppColors.card,
+              border: Border.all(color: AppColors.error, width: 2),
+              borderRadius: AppRadius.cardRadius,
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.error.withOpacity(0.3),
+                  offset: const Offset(4, 4),
+                  blurRadius: 0,
+                ),
+              ],
             ),
-            SizedBox(width: 12),
-            Expanded(
-              child: Custombutton(
-                height: 50,
-                color: Colors.red,
-                child: Text('Delete', style: AppTextStyles.blackRegularText.copyWith(color: Colors.white, fontWeight: FontWeight.w600 , fontSize: 16)),
-                onPressed: () async {
-                  Navigator.of(context).pop();
-                  // Show a loading dialog while processing
-                  showDialog(
-                    context: context,
-                    barrierDismissible: false,
-                    builder: (BuildContext context) {
-                      return Dialog(
-                        backgroundColor: Colors.transparent,
-                        child: Container(
-                          padding: EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Colors.red)),
-                              SizedBox(height: 16),
-                              Text('Deleting your account...', style: AppTextStyles.blackRegularText.copyWith(fontWeight: FontWeight.w500)),
-                            ],
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: AppColors.error.withOpacity(0.1),
+                    border: Border.all(color: AppColors.error, width: 2),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                  child: const Icon(
+                    Icons.delete_outline_rounded,
+                    size: 28,
+                    color: AppColors.error,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  'Delete Account',
+                  style: AppTextStyles.blackRegularText.copyWith(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.error,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'This action cannot be undone. All your data will be permanently deleted.',
+                  style: AppTextStyles.blackRegularText.copyWith(
+                    fontSize: 14,
+                    color: AppColors.textSecondary,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Custombutton(
+                        height: 50,
+                        color: AppColors.muted,
+                        child: Text(
+                          'Cancel',
+                          style: AppTextStyles.blackRegularText.copyWith(
+                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
                           ),
                         ),
-                      );
-                    },
-                  );
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Custombutton(
+                        height: 50,
+                        color: AppColors.error,
+                        child: Text(
+                          'Delete',
+                          style: AppTextStyles.blackRegularText.copyWith(
+                            color: AppColors.textOnDark,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
+                        ),
+                        onPressed: () async {
+                          Navigator.of(context).pop();
+                          // Show a loading dialog while processing
+                          showDialog(
+                            context: context,
+                            barrierDismissible: false,
+                            builder: (BuildContext context) {
+                              return Dialog(
+                                backgroundColor: Colors.transparent,
+                                child: Container(
+                                  padding: const EdgeInsets.all(24),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.card,
+                                    border: Border.all(
+                                      color: AppColors.border,
+                                      width: 2,
+                                    ),
+                                    borderRadius: AppRadius.cardRadius,
+                                    boxShadow: AppShadows.card,
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const CircularProgressIndicator(
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                              AppColors.error,
+                                            ),
+                                      ),
+                                      const SizedBox(height: 16),
+                                      Text(
+                                        'Deleting your account...',
+                                        style: AppTextStyles.blackRegularText
+                                            .copyWith(
+                                              fontWeight: FontWeight.w500,
+                                              color: AppColors.textPrimary,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          );
 
-                  await context.read<DeleteAccountCubit>().deleteAccount();
-                  if (mounted) {
-                    Navigator.of(context).pop(); // Close loading dialog
-                  }
-                },
-              ),
+                          await context
+                              .read<DeleteAccountCubit>()
+                              .deleteAccount();
+                          if (mounted) {
+                            Navigator.of(context).pop(); // Close loading dialog
+                          }
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),
-      ],
+          ),
+        );
+      },
     );
   }
 }

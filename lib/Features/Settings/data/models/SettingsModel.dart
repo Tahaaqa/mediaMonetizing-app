@@ -2,33 +2,30 @@ import '../../domain/entity/settingsEntity.dart';
 
 
 class SettingsModel extends SettingsEntity {
-  final bool kycOnboardRequired;
   final bool bankSetupRequired;
-  final String verificationStatus;
   final String country;
   final bool isAdmin;
-  final String stripeAccountStatus;
   final bool stripeOnboardingRequired;
   final String? stripeAccountId;
+  final bool chargesEnabled;
+  final bool payoutsEnabled;
 
   SettingsModel({
-    required this.kycOnboardRequired,
     required this.bankSetupRequired,
-    required this.verificationStatus,
     required this.country,
     required this.isAdmin,
-    required this.stripeAccountStatus,
     required this.stripeOnboardingRequired,
     required this.stripeAccountId,
+    required this.chargesEnabled,
+    required this.payoutsEnabled,
   }) : super(
-          kycOnboardRequired: kycOnboardRequired,
           bankSetupRequired: bankSetupRequired,
-          verificationStatus: verificationStatus,
           country: country,
           isAdmin: isAdmin,
-          stripeAccountStatus: stripeAccountStatus,
           stripeOnboardingRequired: stripeOnboardingRequired,
           stripeAccountId: stripeAccountId,
+          chargesEnabled: chargesEnabled,
+          payoutsEnabled: payoutsEnabled,
         );
 
   static bool _asBool(dynamic value, {bool fallback = false}) {
@@ -47,14 +44,13 @@ class SettingsModel extends SettingsEntity {
 
   factory SettingsModel.fromJson(Map<String, dynamic> json) {
     return SettingsModel(
-      kycOnboardRequired: _asBool(json['kycOnboardRequired']),
       bankSetupRequired: _asBool(json['bankSetupRequired'], fallback: true),
-      verificationStatus: json["verificationStatus"] ?? 'unverified',
       country: json["country"] ?? '',
       isAdmin: _asBool(json["isAdmin"]),
-      stripeAccountStatus: json["stripeAccountStatus"] ?? 'unverified',
       stripeOnboardingRequired: _asBool(json["stripeOnboardingRequired"]),
       stripeAccountId: json["stripeAccountId"],
+      chargesEnabled: _asBool(json["chargesEnabled"]),
+      payoutsEnabled: _asBool(json["payoutsEnabled"]),
     );
   }
 }

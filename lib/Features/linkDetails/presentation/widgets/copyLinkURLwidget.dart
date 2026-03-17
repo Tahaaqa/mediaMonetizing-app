@@ -6,9 +6,11 @@ import '../../../../core/utils/textStyles/textStyles.dart';
 
 class UrlCopy extends StatefulWidget {
   final String url;
+  final String status;
   const UrlCopy({
     super.key,
     required this.url,
+    this.status = 'live',
   });
 
   @override
@@ -145,7 +147,39 @@ class _UrlCopyState extends State<UrlCopy> {
             const SizedBox(height: 16),
 
             // Action Buttons Row
-            Row(
+            if (widget.status == 'draft') ...
+            [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.orange.withOpacity(0.08),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: Colors.orange.withOpacity(0.3),
+                    width: 1.5,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.info_outline_rounded, size: 20, color: Colors.orange.shade700),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Complete payment setup to share this link',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.orange.shade800,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ]
+            else ...[
+              Row(
               children: [
                 // Copy Link Button
                 Expanded(
@@ -176,6 +210,7 @@ class _UrlCopyState extends State<UrlCopy> {
                 ),
               ],
             ),
+            ],
           ],
         ),
       ),

@@ -85,5 +85,5 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/SplashScreenAnimation/SplashGifNoBG.gif
+    - assets/images/new_logo.jpg
     - assets/icon/new_logo.jpg

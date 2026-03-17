@@ -12,6 +12,7 @@ class LinkDetEntity {
   final String dataType;
   final bool expiry ;
   final String? imagesPath;
+  final String status;
 
   LinkDetEntity({
     required this.id,
@@ -23,7 +24,8 @@ class LinkDetEntity {
     required this.createDate,
     required this.dataType,
     required this.expiry,
-    this.imagesPath
+    this.imagesPath,
+    this.status = 'draft',
 });
 
 

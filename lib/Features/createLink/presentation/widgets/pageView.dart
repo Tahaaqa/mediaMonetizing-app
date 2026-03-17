@@ -28,6 +28,7 @@ import 'FileListView.dart';
 import 'dart:async';
 
 import 'ProcessingPanel.dart';
+import '../../../Settings/presentation/screen/settingsScreen.dart';
 import 'SuccessCreationScreen.dart';
 
 class CreateLinkPageView extends StatefulWidget {
@@ -132,7 +133,7 @@ class _CreateLinkPageViewState extends State<CreateLinkPageView> {
         showDragHandle: true,
         enableDrag: true,
         useSafeArea: true,
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.card,
 
         builder:
             (context) => StatefulBuilder(
@@ -140,9 +141,9 @@ class _CreateLinkPageViewState extends State<CreateLinkPageView> {
                 return SafeArea(
                   child: Scaffold(
                     appBar: AppBar(
-                      backgroundColor: Colors.white,
+                      backgroundColor: AppColors.card,
                       leading: IconButton(
-                        icon: const Icon(Icons.close, color: Colors.black87),
+                        icon: const Icon(Icons.close, color: AppColors.foreground),
                         onPressed: () => Navigator.pop(context),
                       ),
 
@@ -158,8 +159,8 @@ class _CreateLinkPageViewState extends State<CreateLinkPageView> {
                               letterSpacing: .1,
                               color:
                                   selectedAssets.isNotEmpty
-                                      ? Colors.black
-                                      : Colors.black45,
+                                      ? AppColors.foreground
+                                      : AppColors.textMuted,
                             ),
                           ),
                         ),
@@ -545,7 +546,17 @@ class _CreateLinkPageViewState extends State<CreateLinkPageView> {
               builder:
                   (context) => MediaCreatedSuccessScreen(state: state.state),
             ),
-          );
+          ).then((result) {
+            if (result == 'open_settings' && mounted) {
+              // Push the Settings screen directly
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => SettingScreen(),
+                ),
+              );
+            }
+          });
           setState(() {
             _controller.text = "";
             mediaList = [];

@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/utils/CustomSnackBar.dart';
+import '../../../../core/utils/textStyles/textStyles.dart';
+import '../../../../core/utils/theme/app_theme.dart';
 import '../bloc/event/events.dart';
 import '../bloc/logInBloc/loginBloc.dart';
 import '../bloc/state/states.dart';
-import '../../../../../../../../../core/utils/colors/appColors.dart';
+import '../../../../core/utils/colors/appColors.dart';
 
 class OtpVerificationScreen extends StatefulWidget {
   final String email;
@@ -18,16 +20,14 @@ class OtpVerificationScreen extends StatefulWidget {
 
 class _OtpVerificationScreenState extends State<OtpVerificationScreen>
     with TickerProviderStateMixin {
-  static const Color primaryBlue = AppColors.foreground;
-  static const Color accentBlue = AppColors.primary;
-
-  final List<TextEditingController> _controllers =
-      List.generate(6, (_) => TextEditingController());
+  final List<TextEditingController> _controllers = List.generate(
+    6,
+    (_) => TextEditingController(),
+  );
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
 
   late AnimationController _shakeController;
   late Animation<double> _shakeAnimation;
-  late AnimationController _successController;
 
   int _resendCooldown = 0;
   Timer? _resendTimer;
@@ -39,14 +39,10 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
       vsync: this,
       duration: const Duration(milliseconds: 500),
     );
-    _shakeAnimation = Tween<double>(begin: 0, end: 12).chain(
-      CurveTween(curve: Curves.elasticIn),
-    ).animate(_shakeController);
-
-    _successController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 600),
-    );
+    _shakeAnimation = Tween<double>(
+      begin: 0,
+      end: 12,
+    ).chain(CurveTween(curve: Curves.elasticIn)).animate(_shakeController);
   }
 
   @override
@@ -58,7 +54,6 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
       f.dispose();
     }
     _shakeController.dispose();
-    _successController.dispose();
     _resendTimer?.cancel();
     super.dispose();
   }
@@ -71,8 +66,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
       return;
     }
     context.read<loginBloc>().add(
-          AuthVerifyOtpEvent(email: widget.email, otp: _otp),
-        );
+      AuthVerifyOtpEvent(email: widget.email, otp: _otp),
+    );
   }
 
   void _startResendCooldown() {
@@ -96,54 +91,57 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
     _focusNodes[0].requestFocus();
   }
 
-  Widget _buildDigitBox(int index) {
-    return SizedBox(
-      width: 44,
-      height: 56,
-      child: TextFormField(
-        controller: _controllers[index],
-        focusNode: _focusNodes[index],
-        keyboardType: TextInputType.number,
-        textAlign: TextAlign.center,
-        maxLength: 1,
-        style: const TextStyle(
-          fontSize: 22,
-          fontWeight: FontWeight.w800,
-          color: AppColors.foreground,
-        ),
-        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        decoration: InputDecoration(
-          counterText: "",
-          filled: true,
-          fillColor: _focusNodes[index].hasFocus
-              ? AppColors.muted
-              : Colors.grey[50],
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(
-              color: _focusNodes[index].hasFocus ? accentBlue : Colors.grey[300]!,
-              width: _focusNodes[index].hasFocus ? 2 : 1,
+  Widget _buildDigitBox(
+    int index, {
+    required double width,
+    required double height,
+  }) {
+    final node = _focusNodes[index];
+    return AnimatedBuilder(
+      animation: node,
+      builder: (context, child) {
+        final isFocused = node.hasFocus;
+        final fontSize = (width * 0.55).clamp(16.0, 22.0);
+        return Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            color: AppColors.card,
+            borderRadius: BorderRadius.circular(AppRadius.input),
+            border: Border.all(
+              color: isFocused ? AppColors.primary : AppColors.border,
+              width: 2,
             ),
+            boxShadow: isFocused ? AppShadows.hardPink(offset: 2) : null,
           ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: accentBlue, width: 2),
+          child: TextFormField(
+            controller: _controllers[index],
+            focusNode: node,
+            keyboardType: TextInputType.number,
+            textAlign: TextAlign.center,
+            maxLength: 1,
+            style: AppTextStyles.header.copyWith(
+              fontSize: fontSize,
+              fontWeight: FontWeight.w700,
+            ),
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: const InputDecoration(
+              counterText: "",
+              border: InputBorder.none,
+              contentPadding: EdgeInsets.zero,
+            ),
+            onChanged: (val) {
+              if (val.isNotEmpty && index < 5) {
+                _focusNodes[index + 1].requestFocus();
+              }
+              if (val.isNotEmpty && index == 5) {
+                _focusNodes[index].unfocus();
+                _submit();
+              }
+            },
           ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
-          ),
-        ),
-        onChanged: (val) {
-          if (val.isNotEmpty && index < 5) {
-            _focusNodes[index + 1].requestFocus();
-          }
-          if (val.isNotEmpty && index == 5) {
-            _focusNodes[index].unfocus();
-            _submit();
-          }
-        },
-      ),
+        );
+      },
     );
   }
 
@@ -167,176 +165,346 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
         }
       },
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          child: GestureDetector(
+            onTap: () => FocusScope.of(context).unfocus(),
+            child: Stack(
               children: [
-                // Back button
-                GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  child: Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[100],
-                      borderRadius: BorderRadius.circular(12),
+                Positioned.fill(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 20,
                     ),
-                    child: Icon(Icons.arrow_back_ios_new_rounded,
-                        size: 18, color: Colors.grey[700]),
-                  ),
-                ),
-                const SizedBox(height: 36),
-
-                // Icon
-                Container(
-                  width: 72,
-                  height: 72,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [accentBlue, primaryBlue],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Icon(Icons.mark_email_read_outlined,
-                      color: Colors.white, size: 36),
-                ),
-                const SizedBox(height: 24),
-
-                Text(
-                  "Check your inbox",
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
-                    color: primaryBlue,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                RichText(
-                  text: TextSpan(
-                    style: TextStyle(
-                      fontSize: 15,
-                      color: Colors.grey[600],
-                      height: 1.5,
-                    ),
-                    children: [
-                      const TextSpan(text: "We sent a 6-digit code to\n"),
-                      TextSpan(
-                        text: widget.email,
-                        style: const TextStyle(
-                          color: primaryBlue,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 42),
-
-                // OTP boxes with shake animation
-                AnimatedBuilder(
-                  animation: _shakeAnimation,
-                  builder: (context, child) {
-                    return Transform.translate(
-                      offset: Offset(_shakeAnimation.value, 0),
-                      child: child,
-                    );
-                  },
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: List.generate(6, _buildDigitBox),
-                  ),
-                ),
-                const SizedBox(height: 42),
-
-                // Verify button
-                BlocBuilder<loginBloc, LoginState>(
-                  builder: (context, state) {
-                    final isLoading =
-                        state is AuthLoading || state is OtpVerifyingState;
-                    return GestureDetector(
-                      onTap: isLoading ? null : _submit,
-                      child: Container(
-                        width: double.infinity,
-                        height: 56,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [accentBlue, primaryBlue],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(16),
-                          boxShadow: [
-                            BoxShadow(
-                              color: accentBlue.withOpacity(0.35),
-                              blurRadius: 14,
-                              offset: const Offset(0, 7),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            GestureDetector(
+                              onTap: () => Navigator.pop(context),
+                              child: Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: AppColors.card,
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.input,
+                                  ),
+                                  border: Border.all(
+                                    color: AppColors.border,
+                                    width: 2,
+                                  ),
+                                  boxShadow: AppShadows.hardBlack(offset: 2),
+                                ),
+                                child: const Icon(
+                                  Icons.arrow_back_ios_new_rounded,
+                                  size: 18,
+                                  color: AppColors.foreground,
+                                ),
+                              ),
+                            ),
+                            const Spacer(),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.secondary,
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.pill,
+                                ),
+                                border: Border.all(
+                                  color: AppColors.border,
+                                  width: 2,
+                                ),
+                                boxShadow: AppShadows.hardBlack(offset: 2),
+                              ),
+                              child: Text(
+                                "Email verification",
+                                style: AppTextStyles.labelSmall.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.foreground,
+                                ),
+                              ),
                             ),
                           ],
                         ),
-                        child: Center(
-                          child: isLoading
-                              ? const SizedBox(
-                                  width: 22,
-                                  height: 22,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2.5,
-                                    color: Colors.white,
+                        const SizedBox(height: 28),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(22),
+                          decoration: AppDecorations.card,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                width: 70,
+                                height: 70,
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary,
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.card,
                                   ),
-                                )
-                              : const Text(
-                                  "Verify",
-                                  style: TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
-                                    letterSpacing: 0.5,
+                                  border: Border.all(
+                                    color: AppColors.border,
+                                    width: 2,
+                                  ),
+                                  boxShadow: AppShadows.hardBlack(offset: 3),
+                                ),
+                                child: const Icon(
+                                  Icons.mark_email_read_outlined,
+                                  color: AppColors.foreground,
+                                  size: 34,
+                                ),
+                              ),
+                              const SizedBox(height: 18),
+                              Text(
+                                "Check your inbox",
+                                style: AppTextStyles.header.copyWith(
+                                  fontSize: 28,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                "We sent a 6-digit code to",
+                                style: AppTextStyles.bodySmall,
+                              ),
+                              const SizedBox(height: 10),
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.muted,
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.input,
+                                  ),
+                                  border: Border.all(
+                                    color: AppColors.border,
+                                    width: 2,
                                   ),
                                 ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 28),
-
-                // Resend
-                Center(
-                  child: BlocBuilder<loginBloc, LoginState>(
-                    builder: (context, state) {
-                      final isLoading = state is AuthLoading;
-                      return _resendCooldown > 0
-                          ? Text(
-                              "Resend in ${_resendCooldown}s",
-                              style: TextStyle(
-                                color: Colors.grey[400],
-                                fontSize: 14,
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.alternate_email_rounded,
+                                      size: 18,
+                                      color: AppColors.foreground,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        widget.email,
+                                        style: AppTextStyles.labelMedium
+                                            .copyWith(
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            )
-                          : TextButton(
-                              onPressed: isLoading
-                                  ? null
-                                  : () {
-                                      context.read<loginBloc>().add(
-                                            AuthResendOtpEvent(
-                                                email: widget.email),
-                                          );
-                                      _startResendCooldown();
-                                    },
-                              child: Text(
-                                "Didn't receive it? Resend code",
-                                style: TextStyle(
-                                  color: accentBlue,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 14,
+                              const SizedBox(height: 22),
+                              AnimatedBuilder(
+                                animation: _shakeAnimation,
+                                builder: (context, child) {
+                                  return Transform.translate(
+                                    offset: Offset(_shakeAnimation.value, 0),
+                                    child: child,
+                                  );
+                                },
+                                child: LayoutBuilder(
+                                  builder: (context, constraints) {
+                                    const spacing = 8.0;
+                                    const maxBox = 52.0;
+                                    final available = constraints.maxWidth;
+                                    final rawBox =
+                                        (available - spacing * 5) / 6;
+                                    if (rawBox < 30) {
+                                      final wrapBox =
+                                          (available - spacing * 2) / 3;
+                                      final wrapSize = wrapBox.clamp(
+                                        24.0,
+                                        maxBox,
+                                      );
+                                      final wrapHeight = (wrapSize + 10).clamp(
+                                        44.0,
+                                        62.0,
+                                      );
+                                      return Wrap(
+                                        spacing: spacing,
+                                        runSpacing: spacing,
+                                        children: List.generate(
+                                          6,
+                                          (index) => _buildDigitBox(
+                                            index,
+                                            width: wrapSize,
+                                            height: wrapHeight,
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                    final boxSize = rawBox.clamp(30.0, maxBox);
+                                    final boxHeight = (boxSize + 10).clamp(
+                                      46.0,
+                                      62.0,
+                                    );
+                                    return Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: List.generate(
+                                        6,
+                                        (index) => _buildDigitBox(
+                                          index,
+                                          width: boxSize,
+                                          height: boxHeight,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 26),
+                        BlocBuilder<loginBloc, LoginState>(
+                          builder: (context, state) {
+                            final isLoading =
+                                state is AuthLoading ||
+                                state is OtpVerifyingState;
+                            return Container(
+                              width: double.infinity,
+                              height: 56,
+                              decoration: AppDecorations.buttonBold,
+                              child: Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  onTap: isLoading ? null : _submit,
+                                  borderRadius: AppRadius.buttonRadius,
+                                  child: Center(
+                                    child:
+                                        isLoading
+                                            ? const SizedBox(
+                                              width: 22,
+                                              height: 22,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2.5,
+                                                valueColor:
+                                                    AlwaysStoppedAnimation<
+                                                      Color
+                                                    >(AppColors.primary),
+                                              ),
+                                            )
+                                            : Text(
+                                              "Verify code",
+                                              style: AppTextStyles.buttonBold,
+                                            ),
+                                  ),
                                 ),
                               ),
                             );
-                    },
+                          },
+                        ),
+                        const SizedBox(height: 16),
+                        Center(
+                          child: BlocBuilder<loginBloc, LoginState>(
+                            builder: (context, state) {
+                              final isLoading = state is AuthLoading;
+                              if (_resendCooldown > 0) {
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 8,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.muted,
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.pill,
+                                    ),
+                                    border: Border.all(
+                                      color: AppColors.border,
+                                      width: 2,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    "Resend in ${_resendCooldown}s",
+                                    style: AppTextStyles.labelSmall.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                );
+                              }
+                              return Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  onTap:
+                                      isLoading
+                                          ? null
+                                          : () {
+                                            context.read<loginBloc>().add(
+                                              AuthResendOtpEvent(
+                                                email: widget.email,
+                                              ),
+                                            );
+                                            _startResendCooldown();
+                                          },
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.pill,
+                                  ),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 10,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.card,
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.pill,
+                                      ),
+                                      border: Border.all(
+                                        color: AppColors.border,
+                                        width: 2,
+                                      ),
+                                      boxShadow: AppShadows.hardBlack(
+                                        offset: 2,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(
+                                          Icons.refresh_rounded,
+                                          size: 18,
+                                          color: AppColors.foreground,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          "Resend code",
+                                          style: AppTextStyles.labelMedium
+                                              .copyWith(
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],

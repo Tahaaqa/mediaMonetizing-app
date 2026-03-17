@@ -11,6 +11,7 @@ class LinkModel extends LinkEntity {
     super.thumbnailsPath,
     required super.dataType,
     required super.expired,
+    super.status,
   });
 
   factory LinkModel.fromJson(Map<String, dynamic> json) {
@@ -31,6 +32,7 @@ class LinkModel extends LinkEntity {
       thumbnailsPath: json["ThumbnailsPath"] as String?,
       dataType: (json["DataType"] ?? '').toString(),
       expired: (json["expired"] ?? false) as bool,
+      status: (json["status"] ?? 'draft').toString(),
     );
   }
 }

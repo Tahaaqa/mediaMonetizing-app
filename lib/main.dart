@@ -5,7 +5,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gif/gif.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'AppStartCubit/cubit/appStartCubit.dart';
 import 'AppStartCubit/state/appStartStates.dart';
@@ -112,7 +112,7 @@ class _AppInitializerState extends State<_AppInitializer> {
   Future<void> _initializeApp() async {
     // Calculate remaining time to ensure minimum 4 seconds
     final elapsed = DateTime.now().difference(_startTime);
-    final remaining = Duration(seconds: 4) - elapsed;
+    final remaining = const Duration(milliseconds: 2500) - elapsed;
 
     if (remaining > Duration.zero) {
       await Future.delayed(remaining);
@@ -165,19 +165,43 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen>
-    with TickerProviderStateMixin {
-  late final GifController _gifController;
-  bool _gifCompleted = false;
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _fadeIn;
+  late final Animation<double> _fadeOut;
 
   @override
   void initState() {
     super.initState();
-    _gifController = GifController(vsync: this);
+
+    // Total: 600ms fade in + 1200ms hold + 400ms fade out = 2200ms
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2200),
+    );
+
+    // Fade in: 0 → 600ms  (0.0 → 0.273 of total)
+    _fadeIn = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.273, curve: Curves.easeIn),
+      ),
+    );
+
+    // Fade out: 1800ms → 2200ms  (0.818 → 1.0 of total)
+    _fadeOut = Tween<double>(begin: 1.0, end: 0.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.818, 1.0, curve: Curves.easeOut),
+      ),
+    );
+
+    _controller.forward();
   }
 
   @override
   void dispose() {
-    _gifController.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
@@ -186,18 +210,48 @@ class _SplashScreenState extends State<SplashScreen>
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Center(
-        child: Gif(
-          controller: _gifController,
-          image: const AssetImage(
-            'assets/SplashScreenAnimation/SplashGifNoBG.gif',
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            // During 0–600ms use fadeIn, during 600–1800ms stay at 1.0,
+            // during 1800–2200ms use fadeOut
+            final opacity = _fadeIn.value * _fadeOut.value;
+            return Opacity(
+              opacity: opacity.clamp(0.0, 1.0),
+              child: child,
+            );
+          },
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Logo
+              Container(
+                width: 180,
+                height: 180,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  border: Border.all(color: AppColors.border, width: 2),
+                  boxShadow: AppShadows.card,
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Image.asset(
+                  'assets/images/new_logo.jpg',
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(height: 24),
+              // App name
+              Text(
+                'Lumio',
+                style: GoogleFonts.spaceGrotesk(
+                  fontSize: 36,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                  letterSpacing: 1,
+                ),
+              ),
+            ],
           ),
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height - 600,
-          fit: BoxFit.cover,
-          placeholder:
-              (context) => const SizedBox(), // Show nothing while loading
-          fps: 60, // Adjust frame rate as needed
-          autostart: Autostart.once, // We'll control playback manually
         ),
       ),
     );

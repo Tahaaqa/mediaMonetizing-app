@@ -1,7 +1,7 @@
-import 'dart:math' as math;
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/scheduler.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:share_plus/share_plus.dart';
 import 'package:intl/intl.dart';
@@ -11,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import '../../../../core/utils/colors/appColors.dart';
 import '../../../../core/utils/textStyles/textStyles.dart';
+import '../../../../core/utils/theme/app_theme.dart';
 import '../../../../core/utils/consts/Strings.dart';
 import '../../domain/entity/MediaCreatedEntity.dart';
 
@@ -25,14 +26,13 @@ class MediaCreatedSuccessScreen extends StatefulWidget {
 }
 
 class _MediaCreatedSuccessScreenState extends State<MediaCreatedSuccessScreen> {
-  final Color accentBlue = AppColors.primary;
-  final Color backgroundColor = Colors.white;
-  final Color textColor = Colors.black;
   bool _isCopying = false;
+
+  /// Gate: true when the product is live and ready to share
+  bool get _isLive => widget.state.status == 'live';
 
   @override
   Widget build(BuildContext context) {
-    final bool isMedia = widget.state.dataType == "media";
     final formattedDate = DateFormat(
       'MMM dd, yyyy • HH:mm',
     ).format(DateTime.parse(widget.state.date));
@@ -40,11 +40,11 @@ class _MediaCreatedSuccessScreenState extends State<MediaCreatedSuccessScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: backgroundColor,
+        backgroundColor: AppColors.background,
         body: SafeArea(
           child: Column(
             children: [
-              // Header with back button and menu
+              // Header
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
@@ -53,136 +53,156 @@ class _MediaCreatedSuccessScreenState extends State<MediaCreatedSuccessScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    IconButton(
-                      icon: Container(
-                        padding: EdgeInsets.all(8),
+                    GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: Container(
+                        width: 44,
+                        height: 44,
                         decoration: BoxDecoration(
-                          color: Colors.grey[100],
-                          shape: BoxShape.circle,
+                          color: AppColors.card,
+                          border: Border.all(color: AppColors.border, width: 2),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                          boxShadow: AppShadows.hardBlack(offset: 2),
                         ),
-                        child: Icon(
+                        child: const Icon(
                           Icons.arrow_back,
-                          color: textColor,
+                          color: AppColors.foreground,
                           size: 20,
                         ),
                       ),
-                      onPressed: () => Navigator.pop(context),
                     ),
                     Text(
                       'Lumio',
-                      style: TextStyle(
-                        color: accentBlue,
+                      style: GoogleFonts.spaceGrotesk(
+                        color: AppColors.primary,
                         fontSize: 24,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w800,
                         letterSpacing: 1.2,
                       ),
                     ),
-                    SizedBox(width: 20),
+                    const SizedBox(width: 44),
                   ],
                 ),
               ),
 
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Column(
                     children: [
-                      SizedBox(height: 20),
+                      const SizedBox(height: 20),
 
-                      // Success Icon
+                      // Icon — success green when live, orange-warning when draft
                       Container(
-                        width: 80,
-                        height: 80,
+                        width: 72,
+                        height: 72,
                         decoration: BoxDecoration(
-                          color: accentBlue.withOpacity(0.1),
-                          shape: BoxShape.circle,
+                          color: _isLive
+                              ? AppColors.success.withOpacity(0.1)
+                              : Colors.orange.withOpacity(0.1),
+                          border: Border.all(color: AppColors.border, width: 2),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                         child: Icon(
-                          Icons.lock_outline_rounded,
-                          color: accentBlue,
-                          size: 40,
+                          _isLive
+                              ? Icons.lock_outline_rounded
+                              : Icons.warning_amber_rounded,
+                          color: _isLive ? AppColors.success : Colors.orange,
+                          size: 36,
                         ),
                       ),
 
-                      SizedBox(height: 24),
+                      const SizedBox(height: 24),
 
-                      // Main Title
+                      // Title — changes based on mode
                       Text(
-                        'Content Secured!',
-                        style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w800,
-                          color: textColor,
+                        _isLive
+                            ? 'Content Secured!'
+                            : 'Link Created — Setup Required',
+                        style: GoogleFonts.spaceGrotesk(
+                          fontSize: _isLive ? 26 : 22,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
                         ),
+                        textAlign: TextAlign.center,
                       ),
 
-                      SizedBox(height: 8),
+                      const SizedBox(height: 8),
 
                       // Subtitle
                       Text(
-                        'Your content is locked and ready to share',
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Colors.grey[600],
+                        _isLive
+                            ? 'Your content is locked and ready to share'
+                            : 'Complete your payout setup to activate this link',
+                        style: GoogleFonts.inter(
+                          fontSize: 15,
+                          color: _isLive
+                              ? AppColors.textSecondary
+                              : Colors.orange.shade700,
                           fontWeight: FontWeight.w400,
                         ),
                         textAlign: TextAlign.center,
                       ),
 
-                      SizedBox(height: 32),
+                      const SizedBox(height: 28),
 
-                      // Share Section
-                      _buildShareSection(),
+                      // Share Section — greyed and blurred in draft mode
+                      _isLive
+                          ? _buildShareSection()
+                          : _buildDraftShareSection(),
 
-                      SizedBox(height: 24),
+                      const SizedBox(height: 24),
 
-                      // Quick Share Title
-                      Text(
-                        'Share Instantly',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: textColor,
+                      // LIVE: share grid  |  DRAFT: CTA to complete setup
+                      if (_isLive) ...[
+                        Text(
+                          'Share Instantly',
+                          style: GoogleFonts.spaceGrotesk(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: 16),
+                        _buildPlatformGrid(),
+                      ] else ...[
+                        _buildSetupCTA(),
+                      ],
 
-                      SizedBox(height: 16),
-
-                      // Platform Grid
-                      _buildPlatformGrid(),
-
-                      SizedBox(height: 32),
+                      const SizedBox(height: 28),
 
                       // Details Card
                       _buildDetailsCard(formattedDate),
 
-                      SizedBox(height: 40),
+                      const SizedBox(height: 32),
 
                       // Done Button
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: () => Navigator.pop(context),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: accentBlue,
-                            foregroundColor: Colors.white,
-                            padding: EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            elevation: 0,
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: Container(
+                          width: double.infinity,
+                          height: 56,
+                          decoration: BoxDecoration(
+                            color: AppColors.foreground,
+                            border: Border.all(color: AppColors.border, width: 2),
+                            borderRadius: BorderRadius.circular(AppRadius.button),
+                            boxShadow: AppShadows.hardPink(offset: 4),
                           ),
-                          child: Text(
-                            'Done',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
+                          child: Center(
+                            child: Text(
+                              'Done',
+                              style: GoogleFonts.spaceGrotesk(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textOnDark,
+                                letterSpacing: 0.5,
+                              ),
                             ),
                           ),
                         ),
                       ),
 
-                      SizedBox(height: 20),
+                      const SizedBox(height: 24),
                     ],
                   ),
                 ),
@@ -194,25 +214,27 @@ class _MediaCreatedSuccessScreenState extends State<MediaCreatedSuccessScreen> {
     );
   }
 
+  // ─── LIVE: full share section ──────────────────────────────────────────────
   Widget _buildShareSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'SHAREABLE LINK',
-          style: TextStyle(
-            color: Colors.grey[600],
+          style: GoogleFonts.spaceGrotesk(
+            color: AppColors.textMuted,
             fontSize: 12,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 1.0,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.2,
           ),
         ),
-        SizedBox(height: 8),
+        const SizedBox(height: 8),
         Container(
           decoration: BoxDecoration(
-            color: Colors.grey[50],
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.grey[200]!),
+            color: AppColors.card,
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            border: Border.all(color: AppColors.border, width: 2),
+            boxShadow: AppShadows.hardBlack(offset: 3),
           ),
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -224,43 +246,47 @@ class _MediaCreatedSuccessScreenState extends State<MediaCreatedSuccessScreen> {
                     children: [
                       Text(
                         widget.state.url,
-                        style: TextStyle(
-                          color: textColor,
+                        style: GoogleFonts.spaceGrotesk(
+                          color: AppColors.textPrimary,
                           fontSize: 14,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: FontWeight.w600,
                         ),
                         overflow: TextOverflow.ellipsis,
                         maxLines: 1,
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text(
                         'Tap copy button to share',
-                        style: TextStyle(color: Colors.grey[500], fontSize: 12),
+                        style: GoogleFonts.inter(
+                          color: AppColors.textMuted,
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),
                 ),
-                SizedBox(width: 12),
+                const SizedBox(width: 12),
                 GestureDetector(
                   onTap: _copyToClipboard,
                   child: AnimatedContainer(
-                    duration: Duration(milliseconds: 300),
-                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    duration: const Duration(milliseconds: 300),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                     decoration: BoxDecoration(
-                      color: _isCopying ? Colors.green : accentBlue,
-                      borderRadius: BorderRadius.circular(8),
+                      color: _isCopying ? AppColors.success : AppColors.primary,
+                      border: Border.all(color: AppColors.border, width: 2),
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
-                    child:
-                        _isCopying
-                            ? Icon(Icons.check, color: Colors.white, size: 18)
-                            : Text(
-                              'COPY',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                              ),
+                    child: _isCopying
+                        ? const Icon(Icons.check, color: AppColors.textOnDark, size: 18)
+                        : Text(
+                            'COPY',
+                            style: GoogleFonts.spaceGrotesk(
+                              color: AppColors.textOnPrimary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.5,
                             ),
+                          ),
                   ),
                 ),
               ],
@@ -271,47 +297,231 @@ class _MediaCreatedSuccessScreenState extends State<MediaCreatedSuccessScreen> {
     );
   }
 
+  // ─── DRAFT: greyed-out + blurred link section ─────────────────────────────
+  Widget _buildDraftShareSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'SHAREABLE LINK',
+          style: GoogleFonts.spaceGrotesk(
+            color: AppColors.textMuted.withOpacity(0.5),
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.2,
+          ),
+        ),
+        const SizedBox(height: 8),
+        GestureDetector(
+          onTap: _navigateToStripeSetup,
+          child: Opacity(
+            opacity: 0.4,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              child: ImageFiltered(
+                imageFilter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.card,
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                    border: Border.all(color: AppColors.border, width: 2),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                widget.state.url,
+                                style: GoogleFonts.spaceGrotesk(
+                                  color: AppColors.textPrimary,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Complete setup to unlock',
+                                style: GoogleFonts.inter(
+                                  color: AppColors.textMuted,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade400,
+                            border: Border.all(color: AppColors.border, width: 2),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                          ),
+                          child: Text(
+                            'COPY',
+                            style: GoogleFonts.spaceGrotesk(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ─── DRAFT: CTA to complete Stripe onboarding ────────────────────────────
+  Widget _buildSetupCTA() {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.orange.withOpacity(0.06),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: Colors.orange.withOpacity(0.4), width: 2),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            // Warning icon
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: Colors.orange.withOpacity(0.12),
+                border: Border.all(color: Colors.orange.withOpacity(0.3), width: 2),
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Icon(
+                Icons.warning_amber_rounded,
+                color: Colors.orange.shade700,
+                size: 24,
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            Text(
+              'Activate Your Link',
+              style: GoogleFonts.spaceGrotesk(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+
+            const SizedBox(height: 6),
+
+            Text(
+              'Complete payout setup to start selling',
+              style: GoogleFonts.inter(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
+              textAlign: TextAlign.center,
+            ),
+
+            const SizedBox(height: 20),
+
+            // CTA Button
+            GestureDetector(
+              onTap: _navigateToStripeSetup,
+              child: Container(
+                width: double.infinity,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: Colors.orange,
+                  border: Border.all(color: AppColors.border, width: 2),
+                  borderRadius: BorderRadius.circular(AppRadius.button),
+                  boxShadow: AppShadows.hardBlack(offset: 3),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.account_balance_rounded, color: Colors.white, size: 20),
+                    const SizedBox(width: 10),
+                    Text(
+                      'Complete Payment Setup',
+                      style: GoogleFonts.spaceGrotesk(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ─── Navigate to Settings → Stripe payout setup ──────────────────────────
+  void _navigateToStripeSetup() {
+    // Pop back with a signal to switch to the Settings tab
+    // The calling screen should handle this result and switch to Settings (index 3)
+    Navigator.pop(context, 'open_settings');
+  }
+
   Widget _buildPlatformGrid() {
     final platforms = [
       {
         'icon': FontAwesomeIcons.instagram,
-        'color': Colors.pink,
+        'color': const Color(0xFFE1306C),
         'name': 'Instagram',
       },
       {
         'icon': FontAwesomeIcons.facebook,
-        'color': Colors.blue,
+        'color': const Color(0xFF1877F2),
         'name': 'Facebook',
       },
       {
         'icon': FontAwesomeIcons.xTwitter,
-        'color': Colors.black,
+        'color': AppColors.foreground,
         'name': 'Twitter',
       },
       {
         'icon': FontAwesomeIcons.whatsapp,
-        'color': Colors.green,
+        'color': const Color(0xFF25D366),
         'name': 'WhatsApp',
       },
       {
         'icon': FontAwesomeIcons.telegram,
-        'color': Colors.blue[300]!,
+        'color': const Color(0xFF0088CC),
         'name': 'Telegram',
       },
       {
         'icon': FontAwesomeIcons.link,
-        'color': Colors.grey[600]!,
+        'color': AppColors.textSecondary,
         'name': 'Copy Link',
       },
     ];
 
     return GridView.builder(
       shrinkWrap: true,
-      physics: NeverScrollableScrollPhysics(),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 16,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
         childAspectRatio: 1.1,
       ),
       itemCount: platforms.length,
@@ -337,28 +547,22 @@ class _MediaCreatedSuccessScreenState extends State<MediaCreatedSuccessScreen> {
       },
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey[200]!),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 8,
-              offset: Offset(0, 2),
-            ),
-          ],
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: AppColors.border, width: 2),
+          boxShadow: AppShadows.hardBlack(offset: 3),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             FaIcon(icon, color: color, size: 24),
-            SizedBox(height: 8),
+            const SizedBox(height: 8),
             Text(
               name,
-              style: TextStyle(
-                color: textColor,
+              style: GoogleFonts.inter(
+                color: AppColors.textPrimary,
                 fontSize: 11,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w600,
               ),
               textAlign: TextAlign.center,
             ),
@@ -372,9 +576,10 @@ class _MediaCreatedSuccessScreenState extends State<MediaCreatedSuccessScreen> {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.grey[50],
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey[200]!),
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: AppColors.border, width: 2),
+        boxShadow: AppShadows.hardBlack(offset: 3),
       ),
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -383,26 +588,39 @@ class _MediaCreatedSuccessScreenState extends State<MediaCreatedSuccessScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.info_outline, color: accentBlue, size: 16),
-                SizedBox(width: 8),
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withOpacity(0.15),
+                    border: Border.all(color: AppColors.border, width: 2),
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                  ),
+                  child: const Icon(Icons.info_outline, color: AppColors.foreground, size: 16),
+                ),
+                const SizedBox(width: 10),
                 Text(
                   'DETAILS',
-                  style: TextStyle(
-                    color: Colors.grey[600],
+                  style: GoogleFonts.spaceGrotesk(
+                    color: AppColors.textMuted,
                     fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.2,
                   ),
                 ),
               ],
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             _buildDetailRow('Platform', 'Lumio'),
             _buildDetailRow('Created', formattedDate),
             _buildDetailRow(
               'Content Type',
               widget.state.dataType.toUpperCase(),
             ),
-            _buildDetailRow('Status', 'Secured & Ready'),
+            _buildDetailRow(
+              'Status',
+              _isLive ? 'Secured & Ready' : 'Draft — Setup Required',
+            ),
           ],
         ),
       ),
@@ -415,13 +633,24 @@ class _MediaCreatedSuccessScreenState extends State<MediaCreatedSuccessScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(color: Colors.grey[600], fontSize: 14)),
           Text(
-            value,
-            style: TextStyle(
-              color: textColor,
+            label,
+            style: GoogleFonts.inter(
+              color: AppColors.textMuted,
               fontSize: 14,
-              fontWeight: FontWeight.w500,
+            ),
+          ),
+          Flexible(
+            child: Text(
+              value,
+              style: GoogleFonts.inter(
+                color: _isLive || label != 'Status'
+                    ? AppColors.textPrimary
+                    : Colors.orange,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.end,
             ),
           ),
         ],
@@ -434,9 +663,12 @@ class _MediaCreatedSuccessScreenState extends State<MediaCreatedSuccessScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CircularProgressIndicator(color: accentBlue),
-          SizedBox(height: 12),
-          Text('Loading content...', style: TextStyle(color: Colors.grey[600])),
+          const CircularProgressIndicator(color: AppColors.primary),
+          const SizedBox(height: 12),
+          Text(
+            'Loading content...',
+            style: GoogleFonts.inter(color: AppColors.textMuted),
+          ),
         ],
       ),
     );
@@ -447,11 +679,11 @@ class _MediaCreatedSuccessScreenState extends State<MediaCreatedSuccessScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.error_outline, color: Colors.grey[400], size: 40),
-          SizedBox(height: 8),
+          const Icon(Icons.error_outline, color: AppColors.textMuted, size: 40),
+          const SizedBox(height: 8),
           Text(
             'Content unavailable',
-            style: TextStyle(color: Colors.grey[600]),
+            style: GoogleFonts.inter(color: AppColors.textMuted),
           ),
         ],
       ),
@@ -462,7 +694,7 @@ class _MediaCreatedSuccessScreenState extends State<MediaCreatedSuccessScreen> {
     try {
       final response = await http
           .head(Uri.parse(url))
-          .timeout(Duration(seconds: 3));
+          .timeout(const Duration(seconds: 3));
       return response.statusCode == 200;
     } catch (e) {
       return false;
@@ -472,73 +704,81 @@ class _MediaCreatedSuccessScreenState extends State<MediaCreatedSuccessScreen> {
   Future<void> _copyToClipboard() async {
     setState(() => _isCopying = true);
     await Clipboard.setData(ClipboardData(text: widget.state.url));
-    await Future.delayed(Duration(seconds: 2));
+    await Future.delayed(const Duration(seconds: 2));
     if (mounted) setState(() => _isCopying = false);
   }
 
   void _showOptionsMenu() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      backgroundColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
       ),
       builder: (context) {
-        return Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: Icon(Icons.share, color: accentBlue),
-                title: Text('Share via...', style: TextStyle(color: textColor)),
-                onTap: () {
-                  Navigator.pop(context);
-                  _shareContentWithoutCopyFeedback();
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.download, color: accentBlue),
-                title: Text(
-                  'Download Content',
-                  style: TextStyle(color: textColor),
+        return Container(
+          decoration: BoxDecoration(
+            color: AppColors.card,
+            border: const Border(
+              top: BorderSide(color: AppColors.border, width: 2),
+              left: BorderSide(color: AppColors.border, width: 2),
+              right: BorderSide(color: AppColors.border, width: 2),
+            ),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 48,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: AppColors.foreground,
+                    borderRadius: BorderRadius.circular(3),
+                  ),
                 ),
-                onTap: () {
-                  Navigator.pop(context);
-                  // Implement download functionality
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.qr_code, color: accentBlue),
-                title: Text(
-                  'Generate QR Code',
-                  style: TextStyle(color: textColor),
+                const SizedBox(height: 16),
+                ListTile(
+                  leading: const Icon(Icons.share, color: AppColors.primary),
+                  title: Text('Share via...', style: GoogleFonts.inter(color: AppColors.textPrimary, fontWeight: FontWeight.w500)),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _shareContentWithoutCopyFeedback();
+                  },
                 ),
-                onTap: () {
-                  Navigator.pop(context);
-                  // Implement QR code generation
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.analytics, color: accentBlue),
-                title: Text(
-                  'View Analytics',
-                  style: TextStyle(color: textColor),
+                ListTile(
+                  leading: const Icon(Icons.download, color: AppColors.primary),
+                  title: Text('Download Content', style: GoogleFonts.inter(color: AppColors.textPrimary, fontWeight: FontWeight.w500)),
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
                 ),
-                onTap: () {
-                  Navigator.pop(context);
-                  // Implement analytics view
-                },
-              ),
-              SizedBox(height: 8),
-              Divider(),
-              SizedBox(height: 8),
-              ListTile(
-                leading: Icon(Icons.close, color: Colors.grey),
-                title: Text('Cancel', style: TextStyle(color: Colors.grey)),
-                onTap: () => Navigator.pop(context),
-              ),
-            ],
+                ListTile(
+                  leading: const Icon(Icons.qr_code, color: AppColors.primary),
+                  title: Text('Generate QR Code', style: GoogleFonts.inter(color: AppColors.textPrimary, fontWeight: FontWeight.w500)),
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.analytics, color: AppColors.primary),
+                  title: Text('View Analytics', style: GoogleFonts.inter(color: AppColors.textPrimary, fontWeight: FontWeight.w500)),
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                ),
+                const SizedBox(height: 8),
+                const Divider(color: AppColors.divider),
+                const SizedBox(height: 8),
+                ListTile(
+                  leading: const Icon(Icons.close, color: AppColors.textMuted),
+                  title: Text('Cancel', style: GoogleFonts.inter(color: AppColors.textMuted, fontWeight: FontWeight.w500)),
+                  onTap: () => Navigator.pop(context),
+                ),
+              ],
+            ),
           ),
         );
       },

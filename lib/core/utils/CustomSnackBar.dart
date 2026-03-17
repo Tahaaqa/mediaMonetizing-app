@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'colors/appColors.dart';
+import 'theme/app_theme.dart';
 
+/// Neo-Brutalist themed snackbar.
+/// Shows a card-styled snackbar with a colored left accent bar.
 void showCustomSnackBar(
     BuildContext context,
     String message, {
-      Color color = Colors.redAccent,
+      Color color = const Color(0xFFE53E3E), // AppColors.error default
       IconData icon = Icons.error_outline,
       bool isPersistent = false,
     }) {
-  // Determine text color based on background brightness
-  final bool isDark = color.computeLuminance() < 0.5;
-  final textColor = isDark ? Colors.white : Colors.black87;
-  final iconColor = isDark ? Colors.white.withOpacity(0.9) : Colors.black87.withOpacity(0.9);
+  // Map legacy colors to theme palette
+  final Color accentColor = _mapToThemeColor(color);
 
-  // Different icons based on color
-  if (color != Colors.redAccent) {
-    icon = _getIconForColor(color);
+  if (icon == Icons.error_outline && color != const Color(0xFFE53E3E)) {
+    icon = _getIconForColor(accentColor);
   }
 
   final snackBar = SnackBar(
@@ -23,15 +25,16 @@ void showCustomSnackBar(
     behavior: SnackBarBehavior.floating,
     margin: const EdgeInsets.all(16),
     duration: isPersistent ? const Duration(seconds: 4) : const Duration(seconds: 3),
+    padding: EdgeInsets.zero,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppRadius.md),
     ),
     content: TweenAnimationBuilder(
       duration: const Duration(milliseconds: 300),
       tween: Tween<double>(begin: 0, end: 1),
       builder: (context, double value, child) {
-        return Transform.scale(
-          scale: Curves.elasticOut.transform(value),
+        return Transform.translate(
+          offset: Offset(0, 12 * (1 - value)),
           child: Opacity(
             opacity: value,
             child: child,
@@ -39,55 +42,78 @@ void showCustomSnackBar(
         );
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: color.withOpacity(0.3),
-              blurRadius: 10,
-              spreadRadius: 1,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          color: AppColors.card,
+          border: Border.all(color: AppColors.border, width: 2),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          boxShadow: AppShadows.hardBlack(offset: 3),
         ),
-        child: Row(
-          children: [
-            // Animated icon
-            ScaleTransition(
-              scale: CurvedAnimation(
-                parent: const AlwaysStoppedAnimation(1),
-                curve: Curves.elasticOut,
+        clipBehavior: Clip.antiAlias,
+        child: IntrinsicHeight(
+          child: Row(
+            children: [
+              // Colored accent bar
+              Container(
+                width: 5,
+                color: accentColor,
               ),
-              child: Icon(
-                icon,
-                color: iconColor,
-                size: 24,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                message,
-                style: TextStyle(
-                  color: textColor,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  height: 1.4,
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: accentColor.withOpacity(0.12),
+                          border: Border.all(color: AppColors.border, width: 2),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                        ),
+                        child: Icon(
+                          icon,
+                          color: accentColor,
+                          size: 18,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          message,
+                          style: GoogleFonts.inter(
+                            color: AppColors.textPrimary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                      if (!isPersistent)
+                        GestureDetector(
+                          onTap: () {
+                            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                          },
+                          child: Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              color: AppColors.muted,
+                              borderRadius: BorderRadius.circular(AppRadius.sm),
+                              border: Border.all(color: AppColors.border, width: 1.5),
+                            ),
+                            child: const Icon(
+                              Icons.close,
+                              size: 14,
+                              color: AppColors.foreground,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            if (!isPersistent)
-              IconButton(
-                icon: Icon(Icons.close, size: 20, color: iconColor),
-                onPressed: () {
-                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                },
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     ),
@@ -96,26 +122,20 @@ void showCustomSnackBar(
   ScaffoldMessenger.of(context).showSnackBar(snackBar);
 }
 
-IconData _getIconForColor(Color color) {
-  if (color == Colors.green) return Icons.check_circle_outline;
-  if (color == Colors.blue) return Icons.info_outline;
-  if (color == Colors.orange) return Icons.warning_amber_outlined;
-  if (color == Colors.purple) return Icons.notifications_outlined;
-  return Icons.celebration_outlined;
+/// Maps legacy Material colors to the theme palette
+Color _mapToThemeColor(Color color) {
+  if (color == Colors.green || color == const Color(0xFF23A094)) return AppColors.success;
+  if (color == Colors.blue) return AppColors.accentBlue;
+  if (color == Colors.orange) return AppColors.warning;
+  if (color == Colors.purple) return AppColors.primary;
+  if (color == Colors.redAccent || color == const Color(0xFFE53E3E)) return AppColors.error;
+  return color;
 }
 
-// Example usage:
-// Error (default red)
-// showCustomSnackBar(context, "Error occurred!");
-
-// Success (green)
-// showCustomSnackBar(context, "Action completed!", color: Colors.green);
-
-// Info (blue)
-// showCustomSnackBar(context, "New feature available!", color: Colors.blue);
-
-// Warning (orange)
-// showCustomSnackBar(context, "This action cannot be undone", color: Colors.orange);
-
-// Special (purple)
-// showCustomSnackBar(context, "Premium feature unlocked!", color: Colors.purple);
+IconData _getIconForColor(Color color) {
+  if (color == AppColors.success) return Icons.check_circle_outline;
+  if (color == AppColors.accentBlue) return Icons.info_outline;
+  if (color == AppColors.warning) return Icons.warning_amber_outlined;
+  if (color == AppColors.primary) return Icons.notifications_outlined;
+  return Icons.celebration_outlined;
+}

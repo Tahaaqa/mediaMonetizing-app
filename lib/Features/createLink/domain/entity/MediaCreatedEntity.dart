@@ -7,6 +7,7 @@ class MediaCreatedEntity {
   final String date;                  // Non-nullable
   final String dataType;              // Non-nullable
   final double price;
+  final String status;                // 'draft' | 'live'
 
   MediaCreatedEntity({
     required this.message,
@@ -16,6 +17,7 @@ class MediaCreatedEntity {
     this.firstThumbnail,             // Optional (nullable)
     required this.date,              // Required (non-nullable)
     required this.dataType,          // Required (non-nullable)
-    required this.price
+    required this.price,
+    this.status = 'draft',
   });
 }

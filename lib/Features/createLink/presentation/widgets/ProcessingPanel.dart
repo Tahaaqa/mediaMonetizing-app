@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../../../../../../../../core/utils/colors/appColors.dart';
+import '../../../../../../../../../core/utils/theme/app_theme.dart';
 
 class ProcessingPanel {
   static void show({
@@ -33,7 +34,9 @@ class ProcessingPanel {
       isDismissible: false,
       enableDrag: false,
       builder: (context) {
-        progressTimer = Timer.periodic(const Duration(milliseconds: 800), (timer) {
+        progressTimer = Timer.periodic(const Duration(milliseconds: 800), (
+          timer,
+        ) {
           if (isClosing) {
             timer.cancel();
             return;
@@ -43,7 +46,9 @@ class ProcessingPanel {
             isFrozen = true;
             timer.cancel();
 
-            frozenProgressTimer = Timer.periodic(const Duration(seconds: 20), (frozenTimer) {
+            frozenProgressTimer = Timer.periodic(const Duration(seconds: 20), (
+              frozenTimer,
+            ) {
               if (isClosing) {
                 frozenTimer.cancel();
                 return;
@@ -76,9 +81,16 @@ class ProcessingPanel {
             return Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              decoration: BoxDecoration(
+                color: AppColors.card,
+                border: const Border(
+                  top: BorderSide(color: AppColors.border, width: 2),
+                  left: BorderSide(color: AppColors.border, width: 2),
+                  right: BorderSide(color: AppColors.border, width: 2),
+                ),
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(AppRadius.sheet),
+                ),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -97,7 +109,7 @@ class ProcessingPanel {
                     "Please don't turn off your phone while the process",
                     style: TextStyle(
                       fontSize: 14,
-                      color: Colors.grey.shade600,
+                      color: AppColors.textSecondary,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -138,7 +150,10 @@ class ProcessingPanel {
                   const SizedBox(height: 30),
                   if (isFrozen)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.primary.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(16),
@@ -164,7 +179,7 @@ class ProcessingPanel {
                           onCancel();
                         },
                         style: TextButton.styleFrom(
-                          foregroundColor: Colors.grey.shade600,
+                          foregroundColor: AppColors.textMuted,
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
                         child: const Text(

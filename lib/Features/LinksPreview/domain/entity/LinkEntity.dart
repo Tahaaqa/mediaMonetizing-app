@@ -11,6 +11,7 @@ class LinkEntity {
   final String? thumbnailsPath ;
   final String dataType;
   final bool expired;
+  final String status;
 
   LinkEntity({
     required this.id,
@@ -22,6 +23,7 @@ class LinkEntity {
     this.thumbnailsPath,
     required this.dataType,
     required this.expired,
+    this.status = 'draft',
   });
 
 }
