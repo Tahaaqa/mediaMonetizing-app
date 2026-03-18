@@ -98,6 +98,14 @@ class _SettingPageViewState extends State<SettingPageView> {
       }
     } finally {
       if (!mounted) return;
+      // Sync the latest Stripe account status into our database
+      // before re-fetching settings. This bypasses webhook latency.
+      try {
+        await getIt<DioClient>().dio.post('/stripe-setup/sync-status');
+      } catch (_) {
+        // Non-critical — settings fetch below will still show whatever's in DB
+        debugPrint('Stripe sync-status call failed (non-critical)');
+      }
       setState(() {
         _launchingStripe = false;
       });
