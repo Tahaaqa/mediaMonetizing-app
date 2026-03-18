@@ -73,7 +73,7 @@ dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/icon/new_logo.jpg"
+  image_path: "assets/icon/new_Logo_withClearBackground.png"
   adaptive_icon_background: "transparent"
 
 dev_dependencies:
@@ -87,3 +87,4 @@ flutter:
   assets:
     - assets/images/new_logo.jpg
     - assets/icon/new_logo.jpg
+    - assets/icon/new_Logo_withClearBackground.png
