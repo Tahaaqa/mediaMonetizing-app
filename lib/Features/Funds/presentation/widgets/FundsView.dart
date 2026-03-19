@@ -125,7 +125,7 @@ class _FundsViewState extends State<FundsView>
                   elevation: 0,
                   flexibleSpace: FlexibleSpaceBar(
                     background: Container(
-                      color: AppColors.background,
+                      color: Colors.transparent,
                     ),
                     title: FadeTransition(
                       opacity: _fadeAnimation,
@@ -134,21 +134,23 @@ class _FundsViewState extends State<FundsView>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "My Wallet",
+                            "MY WALLET",
                             style: AppTextStyles.header.copyWith(
-                              fontSize: 28,
-                              fontWeight: FontWeight.w900,
-                              color: const Color(0xFF1A1A1A),
-                              letterSpacing: -1.0,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.grey,
+                              letterSpacing: 3.0,
                             ),
                           ),
                           const SizedBox(height: 2),
                           const Text(
-                            "Earnings & transactions",
+                            "Earnings",
                             style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.grey,
+                              fontFamily: 'Space Grotesk',
+                              fontSize: 36,
+                              fontWeight: FontWeight.w900,
+                              color: Color(0xFF1A1A1A),
+                              letterSpacing: -2.0,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -198,141 +200,134 @@ class _FundsViewState extends State<FundsView>
                           horizontal: 24,
                           vertical: 8,
                         ),
-                        child: Stack(
+                        child: Column(
                           children: [
-                            // Card Offset Shadow
-                            Positioned(
-                              top: 4,
-                              left: 4,
-                              right: 0,
-                              bottom: 0,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF1A1A1A),
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                              ),
-                            ),
-                            
-                            // Card Foreground
-                            Container(
-                              padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                border: Border.all(color: const Color(0xFF1A1A1A), width: 2.5),
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              child: Column(
-                                children: [
-                                  // Withdraw Button
-                                  BlocBuilder<WithdrawBloc, Withdrawtates>(
-                                    builder: (context, state) {
-                                      final isWithdrawLoading =
-                                          state is WithdrawLoading;
-                                      final canWithdraw =
-                                          currentAmount > 0 && canWithdrawFunds;
+                            BlocBuilder<WithdrawBloc, Withdrawtates>(
+                              builder: (context, state) {
+                                final isWithdrawLoading = state is WithdrawLoading;
+                                final canWithdraw = currentAmount > 0 && canWithdrawFunds;
 
-                                      return GestureDetector(
-                                        onTap:
-                                            canWithdraw && !isWithdrawLoading
-                                                ? () {
-                                                  context
-                                                      .read<WithdrawBloc>()
-                                                      .add(
-                                                        RequestWithdrawEvent(),
-                                                      );
-                                                }
-                                                : null,
-                                        child: Stack(
-                                          children: [
-                                            // Button Offset Shadow
-                                            if (canWithdraw)
-                                                Positioned(
-                                                top: 3,
-                                                left: 3,
-                                                right: 0,
-                                                bottom: 0,
-                                                child: Container(
-                                                  decoration: BoxDecoration(
-                                                    color: const Color(0xFF1A1A1A),
-                                                    borderRadius: BorderRadius.circular(12),
-                                                  ),
+                                return GestureDetector(
+                                  onTap: canWithdraw && !isWithdrawLoading
+                                      ? () {
+                                          context.read<WithdrawBloc>().add(RequestWithdrawEvent());
+                                        }
+                                      : null,
+                                  child: Stack(
+                                    children: [
+                                      // Button offset shadow
+                                      if (canWithdraw)
+                                        Positioned(
+                                          top: 4,
+                                          left: 4,
+                                          right: 0,
+                                          bottom: 0,
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFF1A1A1A),
+                                              borderRadius: BorderRadius.circular(14),
+                                            ),
+                                          ),
+                                        ),
+                                      
+                                      // Button foreground (ElevatedButton)
+                                      Container(
+                                        width: double.infinity,
+                                        height: 56,
+                                        margin: canWithdraw ? const EdgeInsets.only(bottom: 4, right: 4) : EdgeInsets.zero,
+                                        child: Theme(
+                                          data: Theme.of(context).copyWith(
+                                            elevatedButtonTheme: ElevatedButtonThemeData(
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: const Color(0xFFF472B6),
+                                                foregroundColor: const Color(0xFF1A1A1A),
+                                                elevation: 0,
+                                                shadowColor: Colors.transparent,
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius: BorderRadius.circular(14),
+                                                  side: const BorderSide(color: Color(0xFF1A1A1A), width: 2.5),
+                                                ),
+                                                padding: const EdgeInsets.symmetric(vertical: 18),
+                                                textStyle: const TextStyle(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w800,
                                                 ),
                                               ),
-                                              
-                                            // Button Foreground
-                                            Container(
-                                              width: double.infinity,
-                                              height: 56,
-                                              margin: canWithdraw ? const EdgeInsets.only(bottom: 3, right: 3) : EdgeInsets.zero,
-                                              decoration: BoxDecoration(
-                                                color: canWithdraw
-                                                    ? AppColors.primary
-                                                    : AppColors.muted,
-                                                border: Border.all(color: const Color(0xFF1A1A1A), width: 2.5),
-                                                borderRadius: BorderRadius.circular(12),
-                                              ),
-                                              child: Center(
-                                                child:
-                                                    isWithdrawLoading
-                                                        ? const SizedBox(
-                                                          width: 20,
-                                                          height: 20,
-                                                          child: Basicloaderindicator(),
-                                                        )
-                                                        : Row(
-                                                          mainAxisAlignment:
-                                                              MainAxisAlignment.center,
-                                                          children: [
-                                                            Icon(
-                                                              Icons.arrow_upward_rounded,
-                                                              size: 20,
-                                                              color: canWithdraw ? const Color(0xFF1A1A1A) : AppColors.textMuted,
-                                                            ),
-                                                            const SizedBox(width: 8),
-                                                            Text(
-                                                              'Withdraw Funds',
-                                                              style: TextStyle(
-                                                                fontSize: 16,
-                                                                fontWeight: FontWeight.w800,
-                                                                color: canWithdraw ? const Color(0xFF1A1A1A) : AppColors.textMuted,
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                              ),
                                             ),
-                                          ],
-                                        ),
-                                      );
-                                    },
-                                  ),
-
-                                  if (!canWithdrawFunds)
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 12),
-                                      child: Container(
-                                        width: double.infinity,
-                                        padding: const EdgeInsets.all(12),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.warning.withOpacity(0.08),
-                                          border: Border.all(color: AppColors.warning, width: 2),
-                                          borderRadius: BorderRadius.circular(AppRadius.md),
-                                        ),
-                                        child: Text(
-                                          "You must verify your identity before withdrawing funds.",
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: AppColors.foreground,
-                                            height: 1.4,
-                                            fontWeight: FontWeight.w600,
+                                          ),
+                                          child: ElevatedButton(
+                                            onPressed: canWithdraw && !isWithdrawLoading
+                                                ? () {
+                                                    context.read<WithdrawBloc>().add(RequestWithdrawEvent());
+                                                  }
+                                                : null,
+                                            style: ButtonStyle(
+                                              backgroundColor: MaterialStateProperty.all(canWithdraw ? const Color(0xFFF472B6) : AppColors.muted),
+                                              foregroundColor: MaterialStateProperty.all(const Color(0xFF1A1A1A)),
+                                              overlayColor: MaterialStateProperty.all(Colors.black12),
+                                              side: MaterialStateProperty.all(const BorderSide(color: Color(0xFF1A1A1A), width: 2.5)),
+                                              shape: MaterialStateProperty.all(
+                                                RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                              ),
+                                              elevation: MaterialStateProperty.all(0),
+                                            ),
+                                            child: isWithdrawLoading
+                                                ? const SizedBox(
+                                                    width: 20,
+                                                    height: 20,
+                                                    child: Basicloaderindicator(),
+                                                  )
+                                                : Row(
+                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                    children: [
+                                                      Icon(
+                                                        Icons.arrow_upward_rounded,
+                                                        size: 20,
+                                                        color: canWithdraw ? const Color(0xFF1A1A1A) : AppColors.textMuted,
+                                                      ),
+                                                      const SizedBox(width: 8),
+                                                      Text(
+                                                        'Withdraw Funds',
+                                                        style: TextStyle(
+                                                          fontFamily: 'DM Sans',
+                                                          fontSize: 16,
+                                                          fontWeight: FontWeight.w800,
+                                                          color: canWithdraw ? const Color(0xFF1A1A1A) : AppColors.textMuted,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                ],
-                              ),
+                                    ],
+                                  ),
+                                );
+                              },
                             ),
+
+                            if (!canWithdrawFunds)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 12),
+                                child: Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.warning.withOpacity(0.08),
+                                    border: Border.all(color: AppColors.warning, width: 2),
+                                    borderRadius: BorderRadius.circular(AppRadius.md),
+                                  ),
+                                  child: Text(
+                                    "You must verify your identity before withdrawing funds.",
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.foreground,
+                                      height: 1.4,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -352,21 +347,36 @@ class _FundsViewState extends State<FundsView>
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             const Text(
-                              "Recent Transactions",
+                              "Transactions",
                               style: TextStyle(
+                                fontFamily: 'Space Grotesk',
                                 fontSize: 20,
                                 fontWeight: FontWeight.w900,
                                 color: Color(0xFF1A1A1A),
                                 letterSpacing: -0.5,
                               ),
                             ),
-                            Text(
-                              "${payoutsList.length} TRANSACTIONS",
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.grey,
-                                letterSpacing: 1.0,
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                border: Border.all(color: const Color(0xFF1A1A1A), width: 2),
+                                borderRadius: BorderRadius.circular(20),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0xFF1A1A1A),
+                                    offset: Offset(2, 2),
+                                  ),
+                                ],
+                              ),
+                              child: Text(
+                                "${payoutsList.length} sales",
+                                style: const TextStyle(
+                                  fontFamily: 'DM Sans',
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF1A1A1A),
+                                ),
                               ),
                             ),
                           ],
@@ -415,28 +425,30 @@ class _FundsViewState extends State<FundsView>
                                   horizontal: 24,
                                   vertical: 20,
                                 ),
-                                child: Stack(
-                                  children: [
-                                    Positioned(
-                                      top: 5,
-                                      left: 5,
-                                      right: 0,
-                                      bottom: 0,
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFF1A1A1A),
-                                          borderRadius: BorderRadius.circular(16),
+                                child: Padding(
+                                  padding: const EdgeInsets.only(bottom: 6, right: 6),
+                                  child: Stack(
+                                    children: [
+                                      Positioned(
+                                        top: 5,
+                                        left: 5,
+                                        right: 0,
+                                        bottom: 0,
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFF1A1A1A),
+                                            borderRadius: BorderRadius.circular(18),
+                                          ),
                                         ),
                                       ),
-                                    ),
                                     Container(
                                       width: double.infinity,
                                       margin: const EdgeInsets.only(bottom: 5, right: 5),
-                                      padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 24),
+                                      padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
                                       decoration: BoxDecoration(
                                         color: Colors.white,
                                         border: Border.all(color: const Color(0xFF1A1A1A), width: 2.5),
-                                        borderRadius: BorderRadius.circular(16),
+                                        borderRadius: BorderRadius.circular(18),
                                       ),
                                       child: Column(
                                         children: [
@@ -450,18 +462,18 @@ class _FundsViewState extends State<FundsView>
                                                 child: Container(
                                                   decoration: BoxDecoration(
                                                     color: const Color(0xFF1A1A1A),
-                                                    borderRadius: BorderRadius.circular(14),
+                                                    borderRadius: BorderRadius.circular(12),
                                                   ),
                                                 ),
                                               ),
                                               Container(
-                                                width: 64,
-                                                height: 64,
+                                                width: 60,
+                                                height: 60,
                                                 margin: const EdgeInsets.only(bottom: 3, right: 3),
                                                 decoration: BoxDecoration(
                                                   color: const Color(0xFFF0EDE6),
                                                   border: Border.all(color: const Color(0xFF1A1A1A), width: 2.5),
-                                                  borderRadius: BorderRadius.circular(14),
+                                                  borderRadius: BorderRadius.circular(12),
                                                 ),
                                                 child: const Icon(
                                                   Icons.credit_card_rounded,
@@ -475,18 +487,20 @@ class _FundsViewState extends State<FundsView>
                                           const Text(
                                             "No transactions yet",
                                             style: TextStyle(
-                                              fontSize: 17,
+                                              fontFamily: 'Space Grotesk',
+                                              fontSize: 16,
                                               fontWeight: FontWeight.w800,
                                               color: Color(0xFF1A1A1A),
                                             ),
                                           ),
                                           const SizedBox(height: 8),
                                           const Text(
-                                            "Your sales history will appear here once you start earning",
+                                            "Sales will show up here once you start earning",
                                             style: TextStyle(
+                                              fontFamily: 'DM Sans',
                                               fontSize: 13,
-                                              color: Colors.grey,
-                                              fontWeight: FontWeight.w500,
+                                              color: Color(0xFFAAAAAA),
+                                              height: 1.6,
                                             ),
                                             textAlign: TextAlign.center,
                                           ),
@@ -506,7 +520,7 @@ class _FundsViewState extends State<FundsView>
                                                 ),
                                               ),
                                               Container(
-                                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
                                                 margin: const EdgeInsets.only(bottom: 2, right: 2),
                                                 decoration: BoxDecoration(
                                                   color: const Color(0xFFF0EDE6),
@@ -516,6 +530,7 @@ class _FundsViewState extends State<FundsView>
                                                 child: const Text(
                                                   "Share your first link →",
                                                   style: TextStyle(
+                                                    fontFamily: 'DM Sans',
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w700,
                                                     color: Color(0xFF1A1A1A),
@@ -532,8 +547,9 @@ class _FundsViewState extends State<FundsView>
                               ),
                             ),
                           ),
-                        );
-                      }
+                        ),
+                      );
+                    }
 
                       return SliverList(
                         delegate: SliverChildBuilderDelegate((context, index) {
