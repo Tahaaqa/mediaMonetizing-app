@@ -32,7 +32,7 @@ class _PayoutCardState extends State<PayoutCard> with SingleTickerProviderStateM
   void initState() {
     super.initState();
     _hasArrivalDate = widget.payout.arriveBy != null && widget.payout.arriveBy!.isNotEmpty;
-    _isExpandable = _hasArrivalDate && ['pending', 'in transit'].contains(widget.payout.status.toLowerCase());
+    _isExpandable = _hasArrivalDate && ['pending', 'processing'].contains(widget.payout.status.toLowerCase());
 
     _controller = AnimationController(
       duration: const Duration(milliseconds: 300),
@@ -100,29 +100,36 @@ class _PayoutCardState extends State<PayoutCard> with SingleTickerProviderStateM
         return {
           'color': AppColors.success, // Emerald green
           'icon': Icons.verified_rounded,
-          'text': 'Success',
+          'text': 'Succeeded',
           'bgColor': AppColors.success.withOpacity(0.1),
+        };
+      case 'processing':
+        return {
+          'color': AppColors.warning, // Gold/Amber
+          'icon': Icons.sync_rounded,
+          'text': 'Processing',
+          'bgColor': AppColors.warning.withOpacity(0.1),
+        };
+      case 'pending':
+        return {
+          'color': Colors.grey.shade600, // Gray
+          'icon': Icons.pending_actions_rounded,
+          'text': 'Pending',
+          'bgColor': Colors.grey.shade100,
         };
       case 'failed':
         return {
           'color': AppColors.error, // Red
           'icon': Icons.cancel_rounded,
-          'text': 'Declined',
+          'text': 'Failed',
           'bgColor': AppColors.error.withOpacity(0.1),
         };
-      case 'pending':
+      case 'canceled':
         return {
-          'color': AppColors.warning, // Amber
-          'icon': Icons.pending_actions_rounded,
-          'text': 'Processing',
-          'bgColor': AppColors.warning.withOpacity(0.1),
-        };
-      case 'in transit':
-        return {
-          'color': AppColors.primary, // Blue
-          'icon': Icons.rocket_launch_rounded,
-          'text': 'On the Way',
-          'bgColor': AppColors.primary.withOpacity(0.1),
+          'color': Colors.grey.shade600, // Gray
+          'icon': Icons.block_rounded,
+          'text': 'Canceled',
+          'bgColor': Colors.grey.shade100,
         };
       default:
         return {

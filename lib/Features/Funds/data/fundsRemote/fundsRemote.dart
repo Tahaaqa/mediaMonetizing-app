@@ -27,7 +27,7 @@ class FundsRemoteDataSourceImpl extends fundsRemoteDataSource {
     }
 
 
-
+    print('FETCHING PAYOUTS IN FLUTTER: API WAS CALLED');
     final response = await client.dio.get('/payout/payouts');
 
     if (response.statusCode == 200) {

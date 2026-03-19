@@ -288,7 +288,7 @@ class _BalanceWidgetState extends State<BalanceWidget> {
               Expanded(
                 child: Container(
                   margin: const EdgeInsets.only(bottom: 4, right: 10),
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFFBEA),
                     border: Border.all(color: const Color(0xFF1A1A1A), width: 2.5),
@@ -306,8 +306,8 @@ class _BalanceWidgetState extends State<BalanceWidget> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        width: 32,
-                        height: 32,
+                        width: 28,
+                        height: 28,
                         decoration: BoxDecoration(
                           color: const Color(0xFFFFE066),
                           border: Border.all(color: const Color(0xFF1A1A1A), width: 2),
@@ -316,10 +316,10 @@ class _BalanceWidgetState extends State<BalanceWidget> {
                         child: const Icon(
                           Icons.schedule_rounded,
                           color: Color(0xFFB87800),
-                          size: 16,
+                          size: 14,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 8),
                       const Text(
                         "PENDING",
                         style: TextStyle(
@@ -330,12 +330,12 @@ class _BalanceWidgetState extends State<BalanceWidget> {
                           letterSpacing: 1.5,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 2),
                       Text(
-                        "${currencyCodeToCurrencySymbol(widget.currency)}${(widget.pending / 100).toStringAsFixed(2)}",
+                        "${getCurrencySymbol(widget.currency)}${(widget.pending / 100).toStringAsFixed(2)}",
                         style: const TextStyle(
                           fontFamily: 'Space Grotesk',
-                          fontSize: 22,
+                          fontSize: 20,
                           fontWeight: FontWeight.w900,
                           color: Color(0xFF1A1A1A),
                           letterSpacing: -1.0,
@@ -350,7 +350,7 @@ class _BalanceWidgetState extends State<BalanceWidget> {
               Expanded(
                 child: Container(
                   margin: const EdgeInsets.only(bottom: 4, right: 6),
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     border: Border.all(color: const Color(0xFF1A1A1A), width: 2.5),
@@ -368,8 +368,8 @@ class _BalanceWidgetState extends State<BalanceWidget> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        width: 32,
-                        height: 32,
+                        width: 28,
+                        height: 28,
                         decoration: BoxDecoration(
                           color: const Color(0xFFF0EDE6),
                           border: Border.all(color: const Color(0xFF1A1A1A), width: 2),
@@ -378,10 +378,10 @@ class _BalanceWidgetState extends State<BalanceWidget> {
                         child: const Icon(
                           Icons.trending_up_rounded,
                           color: Color(0xFF1A1A1A),
-                          size: 16,
+                          size: 14,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 8),
                       const Text(
                         "TOTAL EARNED",
                         style: TextStyle(
@@ -392,12 +392,12 @@ class _BalanceWidgetState extends State<BalanceWidget> {
                           letterSpacing: 1.5,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 2),
                       Text(
-                        "${currencyCodeToCurrencySymbol(widget.currency)}${((widget.current / 100) + (widget.pending / 100)).toStringAsFixed(2)}",
+                        "${getCurrencySymbol(widget.currency)}${((widget.current / 100) + (widget.pending / 100)).toStringAsFixed(2)}",
                         style: const TextStyle(
                           fontFamily: 'Space Grotesk',
-                          fontSize: 22,
+                          fontSize: 20,
                           fontWeight: FontWeight.w900,
                           color: Color(0xFF1A1A1A),
                           letterSpacing: -1.0,
