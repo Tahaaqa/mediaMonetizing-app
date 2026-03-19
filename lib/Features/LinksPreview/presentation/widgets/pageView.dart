@@ -46,28 +46,44 @@ class _LinksPrevViewState extends State<LinksPrevView> {
                   onRefresh: () async {
                     context.read<LinksBloc>().add(LinkLoadEvent());
                   },
-                  child: SingleChildScrollView(
+                  child: CustomScrollView(
                     physics: const AlwaysScrollableScrollPhysics(
                         parent: BouncingScrollPhysics()),
-                    child: Column(
-                      children: [
-                        const SizedBox(height: 32),
+                    slivers: [
+                      SliverAppBar(
+                        expandedHeight: 120,
+                        collapsedHeight: 80,
+                        floating: true,
+                        pinned: false,
+                        snap: false,
+                        backgroundColor: Colors.transparent,
+                        elevation: 0,
+                        flexibleSpace: FlexibleSpaceBar(
+                          background: Container(
+                            color: AppColors.background,
+                          ),
+                          title: _buildHeader(state, isSmallScreen),
+                          titlePadding: const EdgeInsets.fromLTRB(24, 16, 24, 10),
+                        ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: Column(
+                          children: [
+                            const SizedBox(height: 20),
 
-                        _buildHeader(state, isSmallScreen),
-
-                        const SizedBox(height: 20),
-
-                        if (state is LinksLoading)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 150),
-                            child: Screenloaders(),
-                          )
-                        else if (state is LinksLoaded)
-                          _buildContent(state)
-                        else
-                          _buildEmptyState(),
-                      ],
-                    ),
+                            if (state is LinksLoading)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 150),
+                                child: Screenloaders(),
+                              )
+                            else if (state is LinksLoaded)
+                              _buildContent(state)
+                            else
+                              _buildEmptyState(),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -79,59 +95,42 @@ class _LinksPrevViewState extends State<LinksPrevView> {
   }
 
   Widget _buildHeader(LinksState state, bool isSmallScreen) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AnimatedOpacity(
-                  duration: const Duration(milliseconds: 300),
-                  opacity: state is LinksLoading ? 0 : 1,
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedOpacity(
+                duration: const Duration(milliseconds: 300),
+                opacity: state is LinksLoading ? 0 : 1,
+                child: Text(
+                  "My Links",
+                  style: AppTextStyles.header.copyWith(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w900,
+                    color: const Color(0xFF1A1A1A),
+                    letterSpacing: -1.0,
+                  ),
+                ),
+              ),
+              if (state is LinksLoaded && state.links.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
                   child: Text(
-                    "Your Links",
-                    style: AppTextStyles.header.copyWith(
-                      fontSize: isSmallScreen ? 28 : 32,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.foreground,
-                      letterSpacing: -0.5,
+                    "${state.links.length} active content link${state.links.length != 1 ? 's' : ''}",
+                    style: AppTextStyles.bodySmall.copyWith(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
-                if (state is LinksLoaded && state.links.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      "${state.links.length} active content link${state.links.length != 1 ? 's' : ''}",
-                      style: AppTextStyles.bodySmall.copyWith(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+            ],
           ),
-
-          if (state is LinksLoaded && state.links.isNotEmpty)
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.accentBlue.withOpacity(0.1),
-                border: Border.all(color: AppColors.border, width: 2),
-                borderRadius: BorderRadius.circular(AppRadius.md),
-              ),
-              child: const Icon(
-                Icons.link_rounded,
-                color: AppColors.foreground,
-                size: 24,
-              ),
-            ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

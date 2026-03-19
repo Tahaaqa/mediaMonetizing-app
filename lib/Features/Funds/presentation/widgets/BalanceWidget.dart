@@ -7,6 +7,34 @@ import '../../../../core/utils/currency/Cur_Decimals.dart';
 import '../../../../core/utils/textStyles/textStyles.dart';
 import '../../../../core/utils/theme/app_theme.dart';
 
+class _DotGridPainter extends CustomPainter {
+  final Color color;
+  final double spacing;
+  final double dotRadius;
+
+  _DotGridPainter({
+    required this.color,
+    this.spacing = 18.0,
+    this.dotRadius = 0.75, // 1.5px diameter
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    for (double x = 0; x < size.width; x += spacing) {
+      for (double y = 0; y < size.height; y += spacing) {
+        canvas.drawCircle(Offset(x, y), dotRadius, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 class BalanceWidget extends StatefulWidget {
   final int current;
   final int pending;
@@ -55,141 +83,204 @@ class _BalanceWidgetState extends State<BalanceWidget> {
             ? widget.currency.toUpperCase()
             : symbol!;
     final hasPendingBalance = widget.pending > 0;
-    final totalBalance = widget.current + widget.pending;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(32),
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        border: Border.all(color: AppColors.border, width: 2),
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        boxShadow: AppShadows.card,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          // Header
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                "TOTAL BALANCE",
-                style: AppTextStyles.caption.copyWith(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textSecondary,
-                  letterSpacing: 2.5,
-                ),
+          // Background Offset Shadow (6px)
+          Positioned(
+            top: 6,
+            left: 6,
+            right: 0,
+            bottom: 0,
+            child: Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFF1A1A1A),
+                borderRadius: BorderRadius.circular(20),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.12),
-                  border: Border.all(color: AppColors.border, width: 2),
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                ),
-                child: Text(
-                  currencySymbol,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 28),
-
-          // Main balance display
-          Center(
-            child: Column(
-              children: [
-                Text(
-                  "Available",
-                  style: AppTextStyles.bodySmall.copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(
-                        currencySymbol,
-                        style: const TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w400,
-                          color: AppColors.textSecondary,
-                          height: 1.0,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    AnimatedFlipCounter(
-                      value: currentValue,
-                      duration: calculateDuration(currentValue),
-                      fractionDigits: 2,
-                      textStyle: const TextStyle(
-                        fontSize: 56,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.darkBlue,
-                        height: 1.0,
-                        letterSpacing: -2.0,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
             ),
           ),
-
-          const SizedBox(height: 28),
-
-          // Divider with gradient
+          
+          // Main Card
           Container(
-            height: 2,
-            color: AppColors.border,
-          ),
-
-          const SizedBox(height: 20),
-
-          // Pending or available status
-          if (hasPendingBalance) ...[
-            _buildPendingSection(currencySymbol, totalBalance),
-          ] else ...[
-            _buildAllAvailableSection(),
-          ],
-
-          const SizedBox(height: 16),
-
-          // Footer
-          Center(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
+            width: double.infinity,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(color: const Color(0xFF1A1A1A), width: 2.5),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Stack(
               children: [
-                const Icon(
-                  Icons.shield_outlined,
-                  color: AppColors.textMuted,
-                  size: 14,
+                // Dotted background
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _DotGridPainter(
+                      color: const Color(0xFFE0DDD8),
+                    ),
+                  ),
                 ),
-                const SizedBox(width: 6),
-                Text(
-                  "Protected & Encrypted",
-                  style: AppTextStyles.labelSmall.copyWith(
-                    fontSize: 11,
-                    letterSpacing: 0.3,
+                
+                // Content
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Top row
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            "TOTAL BALANCE",
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.grey,
+                              letterSpacing: 2.5,
+                            ),
+                          ),
+                          
+                          // Currency Pill Badge with Offset Shadow
+                          SizedBox(
+                            height: 32,
+                            child: Stack(
+                              children: [
+                                Positioned(
+                                  top: 2,
+                                  left: 2,
+                                  right: 0,
+                                  bottom: 0,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF1A1A1A),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 4,
+                                  ),
+                                  margin: const EdgeInsets.only(bottom: 2, right: 2),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFFFD6EF),
+                                    border: Border.all(color: const Color(0xFF1A1A1A), width: 2),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      currencySymbol,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w900,
+                                        color: Color(0xFF1A1A1A),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+          
+                      const SizedBox(height: 28),
+          
+                      // Main balance display
+                      Center(
+                        child: Column(
+                          children: [
+                            const Text(
+                              "AVAILABLE",
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.grey,
+                                letterSpacing: 1.0,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 8),
+                                  child: Text(
+                                    currencySymbol,
+                                    style: const TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF1A1A1A),
+                                      height: 1.0,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                AnimatedFlipCounter(
+                                  value: currentValue,
+                                  duration: calculateDuration(currentValue),
+                                  fractionDigits: 2,
+                                  textStyle: const TextStyle(
+                                    fontSize: 56,
+                                    fontWeight: FontWeight.w900,
+                                    color: Color(0xFF1A1A1A),
+                                    height: 1.0,
+                                    letterSpacing: -3.0,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+          
+                      const SizedBox(height: 28),
+          
+                      // Divider
+                      Container(
+                        height: 2,
+                        width: double.infinity,
+                        color: const Color(0xFF1A1A1A),
+                      ),
+          
+                      const SizedBox(height: 20),
+          
+                      // Pending Status Badge
+                      if (hasPendingBalance) ...[
+                        _buildPendingBadge(currencySymbol),
+                      ] else ...[
+                        _buildAllAvailableBadge(),
+                      ],
+          
+                      const SizedBox(height: 16),
+          
+                      // Footer
+                      const Center(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.shield_outlined,
+                              color: Colors.grey,
+                              size: 14,
+                            ),
+                            SizedBox(width: 6),
+                            Text(
+                              "Protected & Encrypted",
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -200,55 +291,44 @@ class _BalanceWidgetState extends State<BalanceWidget> {
     );
   }
 
-  Widget _buildPendingSection(String currencySymbol, int totalBalance) {
-    return Column(
+  Widget _buildPendingBadge(String currencySymbol) {
+    return Stack(
       children: [
-        // Progress bar
-        Container(
-          height: 4,
-          decoration: BoxDecoration(
-            color: AppColors.muted,
-            border: Border.all(color: AppColors.border, width: 1),
-            borderRadius: BorderRadius.circular(2),
-          ),
-          child: Stack(
-            children: [
-              FractionallySizedBox(
-                widthFactor: widget.current / totalBalance,
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppColors.primary, AppColors.primary],
-                    ),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-            ],
+        // Pending Drop Shadow (Orange)
+        Positioned(
+          top: 3,
+          left: 3,
+          right: 0,
+          bottom: 0,
+          child: Container(
+            decoration: BoxDecoration(
+              color: const Color(0xFFE8A800),
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
         ),
-        const SizedBox(height: 16),
-
-        // Pending info card
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(12),
+          margin: const EdgeInsets.only(bottom: 3, right: 3),
           decoration: BoxDecoration(
-            color: AppColors.warning.withValues(alpha: 0.08),
-            border: Border.all(color: AppColors.warning, width: 2),
-            borderRadius: BorderRadius.circular(AppRadius.md),
+            color: const Color(0xFFFFFBEA),
+            border: Border.all(color: const Color(0xFFE8A800), width: 2),
+            borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
-                  color: Colors.orange.shade100,
+                  color: const Color(0xFFFFE066),
                   shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFFE8A800), width: 1.5),
                 ),
-                child: Icon(
+                child: const Icon(
                   Icons.schedule_rounded,
-                  color: Colors.orange.shade700,
-                  size: 16,
+                  color: Color(0xFFB87800),
+                  size: 20,
                 ),
               ),
               const SizedBox(width: 12),
@@ -256,18 +336,22 @@ class _BalanceWidgetState extends State<BalanceWidget> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      "Pending clearance",
-                      style: AppTextStyles.labelSmall.copyWith(
+                    const Text(
+                      "PENDING CLEARANCE",
+                      style: TextStyle(
                         fontSize: 11,
-                        letterSpacing: 0.3,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFFB87800),
+                        letterSpacing: 0.5,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       "$currencySymbol${(widget.pending / 100).toStringAsFixed(2)}",
-                      style: AppTextStyles.header.copyWith(
-                        fontSize: 17,
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFF1A1A1A),
                         letterSpacing: -0.5,
                       ),
                     ),
@@ -281,36 +365,37 @@ class _BalanceWidgetState extends State<BalanceWidget> {
     );
   }
 
-  Widget _buildAllAvailableSection() {
+  Widget _buildAllAvailableBadge() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.accentBlue.withValues(alpha: 0.08),
-        border: Border.all(color: AppColors.border, width: 2),
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        color: const Color(0xFFE8F0FE),
+        border: Border.all(color: const Color(0xFF1A1A1A), width: 2),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: AppColors.accentBlue.withValues(alpha: 0.2),
-              border: Border.all(color: AppColors.border, width: 2),
-              borderRadius: BorderRadius.circular(AppRadius.sm),
+              color: const Color(0xFFC2D7FA),
+              border: Border.all(color: const Color(0xFF1A1A1A), width: 2),
+              borderRadius: BorderRadius.circular(8),
             ),
             child: const Icon(
               Icons.check_circle_rounded,
-              color: AppColors.foreground,
-              size: 16,
+              color: Color(0xFF1A1A1A),
+              size: 20,
             ),
           ),
           const SizedBox(width: 12),
-          Expanded(
+          const Expanded(
             child: Text(
               "All funds available for withdrawal",
-              style: AppTextStyles.labelMedium.copyWith(
+              style: TextStyle(
                 fontSize: 12,
-                letterSpacing: 0.2,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF1A1A1A),
               ),
             ),
           ),

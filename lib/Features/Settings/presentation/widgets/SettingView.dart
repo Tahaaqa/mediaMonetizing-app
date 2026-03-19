@@ -133,39 +133,52 @@ class _SettingPageViewState extends State<SettingPageView> {
             onRefresh: () async {
               context.read<SettingsBloc>().add(SettingsFetch());
             },
-            child: SingleChildScrollView(
+            child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(
                 parent: BouncingScrollPhysics(),
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(20.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Header
-                    _buildHeader(),
-                    const SizedBox(height: 28),
-
-                    _buildStripeAccountSection(),
-                    const SizedBox(height: 28),
-
-                    // Bank Account Section
-                    _buildBankAccountSection(),
-                    const SizedBox(height: 28),
-
-                    // Legal Section
-                    _buildLegalSection(),
-                    const SizedBox(height: 28),
-
-                    // Support Section
-                    _buildSupportSection(),
-                    const SizedBox(height: 32),
-
-                    // Action Buttons
-                    _buildActionButtons(),
-                  ],
+              slivers: [
+                SliverAppBar(
+                  expandedHeight: 140,
+                  collapsedHeight: 100,
+                  floating: true,
+                  pinned: false,
+                  snap: false,
+                  backgroundColor: Colors.transparent,
+                  elevation: 0,
+                  flexibleSpace: FlexibleSpaceBar(
+                    background: Container(
+                      color: AppColors.background,
+                    ),
+                    title: _buildHeader(),
+                    titlePadding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
+                  ),
                 ),
-              ),
+                SliverPadding(
+                  padding: const EdgeInsets.all(20.0),
+                  sliver: SliverList(
+                    delegate: SliverChildListDelegate([
+                      _buildStripeAccountSection(),
+                      const SizedBox(height: 28),
+
+                      // Bank Account Section
+                      _buildBankAccountSection(),
+                      const SizedBox(height: 28),
+
+                      // Legal Section
+                      _buildLegalSection(),
+                      const SizedBox(height: 28),
+
+                      // Support Section
+                      _buildSupportSection(),
+                      const SizedBox(height: 32),
+
+                      // Action Buttons
+                      _buildActionButtons(),
+                    ]),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -176,20 +189,26 @@ class _SettingPageViewState extends State<SettingPageView> {
   Widget _buildHeader() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           "Account Settings",
           style: AppTextStyles.header.copyWith(
-            fontSize: 28,
-            fontWeight: FontWeight.w800,
-            color: _textColor,
-            letterSpacing: -0.5,
+            fontSize: 24,
+            fontWeight: FontWeight.w900,
+            color: const Color(0xFF1A1A1A),
+            letterSpacing: -1.0,
           ),
         ),
         const SizedBox(height: 8),
         Text(
           "Manage your account preferences and security settings",
-          style: AppTextStyles.bodySmall.copyWith(fontSize: 14, height: 1.4),
+          style: AppTextStyles.bodySmall.copyWith(
+            fontSize: 13, 
+            height: 1.4,
+            color: Colors.grey,
+          ),
+          overflow: TextOverflow.ellipsis,
         ),
       ],
     );
