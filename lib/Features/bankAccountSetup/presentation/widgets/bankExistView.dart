@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/utils/banking/BankingRequirements.dart';
 import '../../../../core/utils/textStyles/textStyles.dart';
-import '../../../widgets/CustomButton.dart';
 import '../../domain/entity/BankEntity.dart';
-import '../screens/ScreenForUpdate.dart';
 import '../../../../../../../../../core/utils/colors/appColors.dart';
 
 class BankExistView extends StatelessWidget {
@@ -87,38 +85,7 @@ class BankExistView extends StatelessWidget {
             value: "•••• ${bank.last4.toString()}",
           ),
 
-          const SizedBox(height: 32),
-          const Divider(height: 1, color: Colors.grey),
-          const SizedBox(height: 24),
-
-          // Update Button
-          Custombutton(
-            color: AppColors.primary,
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => ScreenUpdatebank(country: bank.country),
-                ),
-              );
-            },
-            height: 52,
-            width: MediaQuery.sizeOf(context).width,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.edit, size: 20, color: Colors.white),
-                const SizedBox(width: 8),
-                Text(
-                  'Update Bank Details',
-                  style: AppTextStyles.buttonText.copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          const SizedBox(height: 8),
         ],
       ),
     );

@@ -1,4 +1,4 @@
-import 'package:Lumio/Features/bankAccountSetup/presentation/widgets/setupBankForm.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/utils/loader/BasicLoaderIndicator.dart';
@@ -154,29 +154,43 @@ class BanksetupView extends StatelessWidget {
           return _buildLoadingState();
         } else if (state is BankingSuccess) {
           return state.bank == null
-              ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Add Your Bank",
-                    style: AppTextStyles.blackRegularText.copyWith(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.grey.shade800,
-                    ),
+              ? Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: AppColors.card,
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                    border: Border.all(color: AppColors.border, width: 2),
+                    boxShadow: AppShadows.card,
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    "Complete your payment profile to start receiving funds",
-                    style: AppTextStyles.blackRegularText.copyWith(
-                      fontSize: 14,
-                      color: Colors.grey.shade600,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.info_outline, color: AppColors.primary, size: 24),
+                          const SizedBox(width: 12),
+                          Text(
+                            "Action Required",
+                            style: AppTextStyles.blackRegularText.copyWith(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.grey.shade800,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        "You haven't linked a payout account yet.\n\nPlease go back to the settings menu and select 'Stripe payouts' to securely configure your banking details.",
+                        style: AppTextStyles.blackRegularText.copyWith(
+                          fontSize: 14,
+                          color: Colors.grey.shade600,
+                          height: 1.5,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 24),
-                  SetupBankForm(country: country),
-                ],
-              )
+                )
               : BankExistView(bank: state.bank!);
         } else {
           return _buildInitialState();
